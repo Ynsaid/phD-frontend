@@ -50,6 +50,12 @@ export const catalogApi = {
     }
 
     if (filters.specialization) {
+      if (!filters.field) {
+        throw new Error(
+          'Field is required when filtering by specialization',
+        );
+      }
+
       params.set(
         'specialization',
         filters.specialization,
