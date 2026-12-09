@@ -1,0 +1,66 @@
+import { Link } from 'react-router'
+import { useTranslation } from 'react-i18next'
+import Container from '@/components/common/Container'
+import Logo from '@/components/common/Logo'
+import { useCatalog } from '@/data/CatalogProvider'
+import { useLocalize } from '@/hooks/useLocale'
+
+export default function SiteFooter() {
+  const { t } = useTranslation()
+  const { data } = useCatalog()
+  const L = useLocalize()
+  const linkClass = 'text-sm text-muted-foreground transition-colors hover:text-foreground'
+
+  return (
+    <footer className="mt-20 border-t bg-muted/30">
+      <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+        <div className="max-w-sm">
+          <Logo />
+          <p className="mt-4 text-sm text-muted-foreground text-pretty">{t('footer.tagline')}</p>
+        </div>
+        <nav aria-labelledby="footer-explore">
+          <h2 id="footer-explore" className="text-sm font-semibold">
+            {t('footer.explore')}
+          </h2>
+          <ul className="mt-3 grid gap-2.5">
+            <li><Link className={linkClass} to="/exams">{t('nav.browse')}</Link></li>
+            <li><Link className={linkClass} to="/specializations">{t('nav.specializations')}</Link></li>
+            <li><Link className={linkClass} to="/universities">{t('nav.universities')}</Link></li>
+            <li><Link className={linkClass} to="/exams?sort=added">{t('footer.recent')}</Link></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-specs">
+          <h2 id="footer-specs" className="text-sm font-semibold">
+            {t('nav.specializations')}
+          </h2>
+          <ul className="mt-3 grid gap-2.5">
+            {data.specializations.slice(0, 4).map((spec) => (
+              <li key={spec.id}>
+                <Link className={linkClass} to={`/specializations/${spec.slug}`}>
+                  {L(spec.name)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-platform">
+          <h2 id="footer-platform" className="text-sm font-semibold">
+            {t('footer.platform')}
+          </h2>
+          <ul className="mt-3 grid gap-2.5">
+            <li><Link className={linkClass} to="/about">{t('nav.about')}</Link></li>
+            <li><Link className={linkClass} to="/about#data">{t('footer.dataNotice')}</Link></li>
+            <li><Link className={linkClass} to="/about#contribute">{t('footer.contribute')}</Link></li>
+            <li><Link className={linkClass} to="/admin">{t('footer.admin')}</Link></li>
+          </ul>
+        </nav>
+      </Container>
+      <div className="border-t">
+        <Container className="flex flex-col gap-2 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} PhD.dz · {t('footer.independent')}</p>
+          <p>{t('footer.prototype')}</p>
+        </Container>
+      </div>
+    </footer>
+  )
+}
