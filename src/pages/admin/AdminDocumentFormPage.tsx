@@ -12,6 +12,8 @@ import { useAdminDocument, useAdminDocumentMutation } from '@/hooks/queries/useA
 import { catalogKeys, useSpecializations, useUniversities } from '@/hooks/queries/useCatalog'
 import { catalogApi } from '@/api/catalog.api'
 import type { ApiAdminExam, CreateExamInput, DocumentLanguage } from '@/api/types'
+import AdminFileManager from '@/components/admin/AdminFileManager'
+import { useFileCopy } from '@/admin/file-copy'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useLang } from '@/hooks/useLocale'
 import { getLocalizedName } from '@/lib/localization'
@@ -43,6 +45,7 @@ export default function AdminDocumentFormPage() {
 
 function DocumentForm({ exam }: { exam?: ApiAdminExam }) {
   const c = useDocumentCopy()
+  const fileCopy = useFileCopy()
   const lang = useLang()
   const { pending } = useAdminAuth()
   const navigate = useNavigate()
@@ -58,6 +61,7 @@ function DocumentForm({ exam }: { exam?: ApiAdminExam }) {
   const [subjectId, setSubjectId] = useState(exam?.subjectId ?? '')
   const [specIds, setSpecIds] = useState<string[]>(exam?.specializations.map(s => s.specializationId) ?? [])
   const [validation, setValidation] = useState('')
+  const [fileBusy, setFileBusy] = useState(false)
 
   const specializations = useSpecializations()
   const universities = useUniversities()
@@ -80,7 +84,7 @@ function DocumentForm({ exam }: { exam?: ApiAdminExam }) {
     : []
   const subjectValid = commonSubjects.some(subject => subject.id === subjectId)
   const universityValid = universities.data?.some(u => u.id === universityId) ?? false
-  const busy = mutation.isPending || !!pending
+  const busy = mutation.isPending || !!pending || fileBusy
 
   function toggleSpecialization(id: string) {
     setSpecIds(ids => ids.includes(id) ? ids.filter(x => x !== id) : ids.length < 10 ? [...ids,id] : ids)
@@ -120,8 +124,9 @@ function DocumentForm({ exam }: { exam?: ApiAdminExam }) {
 
     lock.current = true
     try {
-      await mutation.mutateAsync(exam ? { kind: 'update', id: exam.id, input } : { kind: 'create', input })
-      navigate('/admin/documents', { replace: true })
+      const saved = await mutation.mutateAsync(exam ? { kind: 'update', id: exam.id, input } : { kind: 'create', input })
+      if (!exam && saved?.id) navigate(`/admin/documents/${encodeURIComponent(saved.id)}/edit`, { replace: true })
+      else navigate('/admin/documents', { replace: true })
     } catch { /* Display mutation.error below. */ }
     finally { lock.current = false }
   }
@@ -186,10 +191,7 @@ function DocumentForm({ exam }: { exam?: ApiAdminExam }) {
         {!busy && <Button variant="outline" asChild><Link to="/admin/documents">{c.back}</Link></Button>}
       </div>
     </form>
-    <section className="space-y-3 rounded-xl border bg-card p-5">
-      <h2 className="font-semibold">{c.files}</h2>
-      {exam?.files.length ? <ul className="space-y-2">{exam.files.map(file => <li key={file.id} className="break-all rounded-md border p-3 text-sm">{file.kind === 'EXAM' ? c.exam : c.solution} · {file.originalName}</li>)}</ul> : <p className="text-sm text-muted-foreground">{c.none}</p>}
-      <p className="text-sm text-muted-foreground">{c.fileNote}</p>
-    </section>
+    {exam ? <AdminFileManager exam={exam} disabled={mutation.isPending || !!pending} onBusyChange={setFileBusy} /> :
+      <p className="rounded-lg border bg-muted/30 p-4 text-sm text-muted-foreground">{fileCopy.saveFirst}</p>}
   </div>
 }
