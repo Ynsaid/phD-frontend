@@ -1,229 +1,171 @@
-import { useState } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
-import { ArrowRight, ChartColumn, FileCheck2, FilePen, Files, Flag, Download, RotateCcw, TriangleAlert, Upload, type LucideIcon } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
-import { useCatalog } from '@/data/CatalogProvider'
+  Archive, CircleCheck, FileText, Files, RefreshCw,
+  ExternalLink, FileQuestion, LoaderCircle, WifiOff,
+} from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Badge } from '@/components/ui/badge'
+import type { ApiExamStatus } from '@/api/types'
+import { ApiError } from '@/api/client'
+import { useAdminAuth } from '@/admin/AdminAuth'
+import { useAdminOverview } from '@/hooks/queries/useAdminOverview'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { useLang, useLocalize } from '@/hooks/useLocale'
-import { formatDate, formatNumber } from '@/lib/format'
-import AdminPageHeader from './AdminPageHeader'
+import { useLang } from '@/hooks/useLocale'
+
+const labels = {
+  en: {
+    total: 'All exam papers', published: 'Published', drafts: 'Drafts', archived: 'Archived',
+    documents: 'Exam papers — first page', noDocs: 'No exam papers yet.',
+    readOnly: 'This overview reads real backend data. Editing, upload and catalog management will be connected in subsequent stages.',
+    title: 'Title', university: 'University', year: 'Academic year', status: 'Status',
+    file: 'PDF', solution: 'Solution', updated: 'Updated', publicPage: 'View public page',
+    pageInfo: 'Showing up to 10 records from the admin API.',
+    unauthorized: 'Your administrator session could not be verified. Check your session.',
+    checkSession: 'Check session', refresh: 'Refresh',
+  },
+  fr: {
+    total: 'Tous les sujets', published: 'Publiés', drafts: 'Brouillons', archived: 'Archivés',
+    documents: 'Sujets — première page', noDocs: 'Aucun sujet pour le moment.',
+    readOnly: 'Cette vue utilise les données réelles du serveur. La modification, le dépôt et le catalogue seront intégrés aux prochaines étapes.',
+    title: 'Titre', university: 'Université', year: 'Année universitaire', status: 'Statut',
+    file: 'PDF', solution: 'Corrigé', updated: 'Mis à jour', publicPage: 'Voir la page publique',
+    pageInfo: 'Jusqu’à 10 sujets provenant de l’API d’administration.',
+    unauthorized: 'Votre session administrateur n’a pas pu être vérifiée. Vérifiez votre session.',
+    checkSession: 'Vérifier la session', refresh: 'Actualiser',
+  },
+  ar: {
+    total: 'إجمالي المواضيع', published: 'المواضيع المنشورة', drafts: 'المسودات', archived: 'المواضيع المؤرشفة',
+    documents: 'مواضيع الدكتوراه — الصفحة الأولى', noDocs: 'لا توجد مواضيع بعد.',
+    readOnly: 'تعرض هذه اللوحة بيانات الخادم الحقيقية. ستُربط عمليات التعديل والرفع وإدارة الكتالوج في المراحل القادمة.',
+    title: 'عنوان الموضوع', university: 'الجامعة', year: 'السنة الجامعية', status: 'الحالة',
+    file: 'PDF', solution: 'الحل', updated: 'آخر تحديث', publicPage: 'عرض الصفحة العامة',
+    pageInfo: 'عرض ما يصل إلى 10 مواضيع قادمة من واجهة الإدارة.',
+    unauthorized: 'تعذر التحقق من جلسة المسؤول. تحقق من الجلسة.',
+    checkSession: 'التحقق من الجلسة', refresh: 'تحديث',
+  },
+}
 
 export default function AdminOverviewPage() {
   const { t } = useTranslation()
-  const L = useLocalize()
   const lang = useLang()
-  const { data, index, downloadStats, resetSampleData } = useCatalog()
-  const [confirmReset, setConfirmReset] = useState(false)
-  useDocumentTitle(t('admin.nav.overview'))
+  const copy = labels[lang]
+  const { refreshSession, pending } = useAdminAuth()
+  const query = useAdminOverview()
+  useDocumentTitle(t('admin.overview.title'))
 
-  const published = data.exams.filter((e) => e.published).length
-  const drafts = data.exams.length - published
-  const openReports = data.reports.filter((r) => r.status === 'open')
-  const totalDownloads = Object.values(downloadStats).reduce((sum, n) => sum + n, 0)
+  const number = new Intl.NumberFormat(lang)
+  const date = new Intl.DateTimeFormat(lang, { dateStyle: 'medium' })
 
-  const topDocuments = Object.entries(downloadStats)
-    .map(([id, count]) => ({ exam: index.examById.get(id), count }))
-    .filter((x) => x.exam)
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 5)
-  const bySpec = data.specializations
-    .map((spec) => ({
-      spec,
-      count: data.exams.filter((e) => index.subjectById.get(e.subjectId)?.specializationId === spec.id).reduce((sum, e) => sum + (downloadStats[e.id] ?? 0), 0),
-    }))
-    .sort((a, b) => b.count - a.count)
-  const maxTop = Math.max(1, ...topDocuments.map((d) => d.count))
-  const maxSpec = Math.max(1, ...bySpec.map((d) => d.count))
+  const statusLabel: Record<ApiExamStatus, string> = {
+    DRAFT: copy.drafts,
+    PUBLISHED: copy.published,
+    ARCHIVED: copy.archived,
+  }
 
-  const health = [
-    { icon: TriangleAlert, label: t('admin.overview.health.unavailable'), count: data.exams.filter((e) => !e.fileAvailable).length, to: '/admin/documents?status=unavailable' },
-    { icon: FileCheck2, label: t('admin.overview.health.noSolution'), count: data.exams.filter((e) => !e.hasSolution).length, to: '/admin/documents?status=no-solution' },
-    { icon: FilePen, label: t('admin.overview.health.drafts'), count: drafts, to: '/admin/documents?status=draft' },
-    { icon: Files, label: t('admin.overview.health.emptySubjects'), count: data.subjects.filter((s) => !(index.examsBySubject.get(s.id)?.length ?? 0)).length, to: '/admin/catalog' },
-  ]
+  const authError = query.error instanceof ApiError &&
+    [401, 403].includes(query.error.status)
 
-  const stats: Array<{ icon: LucideIcon; label: string; value: number; to: string; hint: string }> = [
-    { icon: Files, label: t('admin.overview.stats.published'), value: published, to: '/admin/documents?status=published', hint: t('admin.overview.stats.publishedHint', { count: data.exams.length }) },
-    { icon: FilePen, label: t('admin.overview.stats.drafts'), value: drafts, to: '/admin/documents?status=draft', hint: t('admin.overview.stats.draftsHint') },
-    { icon: Flag, label: t('admin.overview.stats.reports'), value: openReports.length, to: '/admin/reports', hint: t('admin.overview.stats.reportsHint') },
-    { icon: Download, label: t('admin.overview.stats.downloads'), value: totalDownloads, to: '#downloads', hint: t('admin.overview.stats.downloadsHint') },
-  ]
+  const data = query.data
 
   return (
-    <>
-      <AdminPageHeader
-        title={t('admin.overview.title')}
-        description={t('admin.overview.description')}
-        actions={
-          <>
-            <Button variant="ghost" onClick={() => setConfirmReset(true)}>
-              <RotateCcw />
-              {t('admin.overview.reset')}
-            </Button>
-            <Button asChild>
-              <Link to="/admin/documents/new">
-                <Upload />
-                {t('admin.nav.upload')}
-              </Link>
-            </Button>
-          </>
-        }
-      />
+    <section className="space-y-6">
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold">{t('admin.overview.title')}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t('admin.overview.description')}</p>
+        </div>
+        <Button type="button" variant="outline" disabled={query.isFetching || !!pending}
+          onClick={() => void query.refetch()}>
+          {query.isFetching ? <LoaderCircle className="animate-spin" /> : <RefreshCw />}
+          {copy.refresh}
+        </Button>
+      </header>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => (
-          <Link key={stat.label} to={stat.to} className="group rounded-xl border bg-card p-5 transition-[border-color,box-shadow] hover:border-foreground/15 hover:shadow-sm">
-            <div className="flex items-center justify-between text-sm text-muted-foreground">
-              {stat.label}
-              <stat.icon className="size-4" aria-hidden />
-            </div>
-            <p className="mt-2 text-3xl font-semibold tabular ltr:tracking-tight">{formatNumber(stat.value, lang)}</p>
-            <p className="mt-1 text-xs text-muted-foreground">{stat.hint}</p>
-          </Link>
-        ))}
-      </div>
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <section id="downloads" aria-labelledby="downloads-title" className="scroll-mt-24 rounded-xl border bg-card">
-          <div className="border-b px-5 py-4">
-            <h2 id="downloads-title" className="font-semibold">
-              {t('admin.overview.downloads.title')}
-            </h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">{t('admin.overview.downloads.note')}</p>
+      {query.isPending || pending === 'signingOut' ? (
+        <div role="status" aria-busy="true" className="space-y-6">
+          <span className="sr-only">{t('common.loading')}</span>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[0,1,2,3].map(i => <Skeleton key={i} className="h-28 rounded-xl" />)}
           </div>
-          {totalDownloads === 0 ? (
-            <div className="flex flex-col items-center px-6 py-12 text-center">
-              <span className="flex size-11 items-center justify-center rounded-xl bg-muted text-muted-foreground">
-                <ChartColumn className="size-5" aria-hidden />
-              </span>
-              <p className="mt-3 font-medium">{t('admin.overview.downloads.emptyTitle')}</p>
-              <p className="mt-1 max-w-sm text-sm text-muted-foreground">{t('admin.overview.downloads.emptyBody')}</p>
-            </div>
-          ) : (
-            <div className="grid gap-8 p-5 md:grid-cols-2">
-              <div>
-                <h3 className="text-xs font-semibold text-muted-foreground">{t('admin.overview.downloads.topDocuments')}</h3>
-                <ol className="mt-3 space-y-3">
-                  {topDocuments.map(({ exam, count }) => (
-                    <li key={exam!.id}>
-                      <div className="flex items-baseline justify-between gap-3 text-sm">
-                        <span className="truncate" dir="auto" lang={exam!.language} title={exam!.title}>
-                          {exam!.title}
-                        </span>
-                        <span className="shrink-0 font-medium tabular">{count}</span>
-                      </div>
-                      <div className="mt-1.5 h-1.5 rounded-full bg-muted">
-                        <div className="h-full rounded-full bg-primary" style={{ width: `${(count / maxTop) * 100}%` }} />
-                      </div>
-                    </li>
-                  ))}
-                </ol>
+          <Skeleton className="h-72 rounded-xl" />
+        </div>
+      ) : query.isError || !data ? (
+        <div role="alert" className="rounded-xl border bg-card p-6 text-center">
+          <WifiOff className="mx-auto size-8 text-muted-foreground" />
+          <h2 className="mt-3 font-semibold">{t('errors.load.title')}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{authError ? copy.unauthorized : t('errors.load.body')}</p>
+          <Button className="mt-4" variant="outline" onClick={() => {
+            if (authError) void refreshSession()
+            else void query.refetch()
+          }}>
+            <RefreshCw />{authError ? copy.checkSession : t('common.retry')}
+          </Button>
+        </div>
+      ) : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { label: copy.total, value: data.total, icon: Files, color: 'text-brand' },
+              { label: copy.published, value: data.published, icon: CircleCheck, color: 'text-green-600 dark:text-green-400' },
+              { label: copy.drafts, value: data.drafts, icon: FileText, color: 'text-amber-600 dark:text-amber-400' },
+              { label: copy.archived, value: data.archived, icon: Archive, color: 'text-muted-foreground' },
+            ].map(stat => (
+              <div key={stat.label} className="rounded-xl border bg-card p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm text-muted-foreground">{stat.label}</p>
+                  <stat.icon className={`size-5 shrink-0 ${stat.color}`} aria-hidden />
+                </div>
+                <p className="mt-3 text-3xl font-semibold tabular-nums">{number.format(stat.value)}</p>
               </div>
-              <div>
-                <h3 className="text-xs font-semibold text-muted-foreground">{t('admin.overview.downloads.bySpecialization')}</h3>
-                <ol className="mt-3 space-y-3">
-                  {bySpec.map(({ spec, count }) => (
-                    <li key={spec.id}>
-                      <div className="flex items-baseline justify-between gap-3 text-sm">
-                        <span className="truncate">{L(spec.name)}</span>
-                        <span className="shrink-0 font-medium tabular">{count}</span>
-                      </div>
-                      <div className="mt-1.5 h-1.5 rounded-full bg-muted">
-                        <div className="h-full rounded-full bg-brand/70" style={{ width: `${(count / maxSpec) * 100}%` }} />
-                      </div>
-                    </li>
-                  ))}
-                </ol>
+            ))}
+          </div>
+
+          <section aria-labelledby="admin-overview-documents" className="overflow-hidden rounded-xl border bg-card">
+            <div className="border-b px-5 py-4">
+              <h2 id="admin-overview-documents" className="font-semibold">{copy.documents}</h2>
+              <p className="mt-1 text-xs text-muted-foreground">{copy.pageInfo}</p>
+            </div>
+            {data.exams.length === 0 ? (
+              <div className="py-12 text-center text-muted-foreground">
+                <FileQuestion className="mx-auto size-8" />
+                <p className="mt-3 text-sm">{copy.noDocs}</p>
               </div>
-            </div>
-          )}
-        </section>
-
-        <div className="space-y-6">
-          <section aria-labelledby="health-title" className="rounded-xl border bg-card">
-            <h2 id="health-title" className="border-b px-5 py-4 font-semibold">
-              {t('admin.overview.health.title')}
-            </h2>
-            <ul className="divide-y">
-              {health.map((item) => (
-                <li key={item.label}>
-                  <Link to={item.to} className="flex min-h-12 items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-accent/50">
-                    <item.icon className="size-4 text-muted-foreground" aria-hidden />
-                    <span className="flex-1">{item.label}</span>
-                    <span className="font-medium tabular">{item.count}</span>
-                    <ArrowRight className="size-4 text-muted-foreground rtl:rotate-180" aria-hidden />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section aria-labelledby="reports-title" className="rounded-xl border bg-card">
-            <div className="flex items-center justify-between border-b px-5 py-4">
-              <h2 id="reports-title" className="font-semibold">
-                {t('admin.overview.recentReports')}
-              </h2>
-              <Link to="/admin/reports" className="text-sm font-medium text-brand hover:underline">
-                {t('common.viewAll')}
-              </Link>
-            </div>
-            {openReports.length === 0 ? (
-              <p className="px-5 py-8 text-center text-sm text-muted-foreground">{t('admin.reports.empty.open')}</p>
             ) : (
-              <ul className="divide-y">
-                {openReports.slice(0, 3).map((report) => {
-                  const exam = index.examById.get(report.examId)
-                  return (
-                    <li key={report.id} className="px-5 py-3.5">
-                      <div className="flex items-center gap-2">
-                        <Badge variant="warning">{t(`report.reasons.${report.reason}`)}</Badge>
-                        <span className="ms-auto text-xs text-muted-foreground">{formatDate(report.createdAt, lang)}</span>
-                      </div>
-                      <p className="mt-2 truncate text-sm" dir="auto">
-                        {exam?.title ?? t('admin.reports.deletedExam')}
-                      </p>
-                    </li>
-                  )
-                })}
-              </ul>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[760px] text-sm">
+                  <thead className="border-b bg-muted/30 text-muted-foreground">
+                    <tr>{[copy.title, copy.university, copy.year, copy.status, copy.file, copy.solution, copy.updated].map(label =>
+                      <th key={label} scope="col" className="px-4 py-3 text-start text-xs font-medium">{label}</th>)}</tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {data.exams.map(exam => (
+                      <tr key={exam.id} className="hover:bg-muted/30">
+                        <td className="max-w-[300px] px-4 py-3">
+                          <p className="break-words font-medium">{exam.title}</p>
+                          <p className="mt-1 text-xs text-muted-foreground">{exam.subject.name}</p>
+                          {exam.status === 'PUBLISHED' && <Link to={`/exams/${encodeURIComponent(exam.id)}`} className="mt-1 inline-flex items-center gap-1 text-xs text-brand hover:underline">
+                            {copy.publicPage}<ExternalLink className="size-3" />
+                          </Link>}
+                        </td>
+                        <td className="px-4 py-3">{exam.university.name}</td>
+                        <td className="whitespace-nowrap px-4 py-3">{exam.academicYearStart}–{exam.academicYearStart+1}</td>
+                        <td className="px-4 py-3"><Badge variant={exam.status === 'PUBLISHED' ? 'brand' : 'muted'}>{statusLabel[exam.status]}</Badge></td>
+                        <td className="px-4 py-3">{t(exam.files.some(file => file.kind === 'EXAM') ? 'common.yes' : 'common.no')}</td>
+                        <td className="px-4 py-3">{t(exam.files.some(file => file.kind === 'SOLUTION') ? 'common.yes' : 'common.no')}</td>
+                        <td className="whitespace-nowrap px-4 py-3">{Number.isNaN(Date.parse(exam.updatedAt)) ? '—' : date.format(new Date(exam.updatedAt))}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </section>
-        </div>
-      </div>
+        </>
+      )}
 
-      <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('admin.overview.resetConfirm.title')}</AlertDialogTitle>
-            <AlertDialogDescription>{t('admin.overview.resetConfirm.body')}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() =>
-                void resetSampleData().then(() => {
-                  toast.success(t('admin.overview.resetConfirm.done'))
-                })
-              }
-            >
-              {t('admin.overview.resetConfirm.action')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </>
+      <p className="rounded-lg border bg-muted/30 p-4 text-xs text-muted-foreground">{copy.readOnly}</p>
+    </section>
   )
 }

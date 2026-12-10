@@ -139,11 +139,17 @@ export default function AdminLayout() {
         </header>
         <main id="main" className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <div className="mx-auto max-w-6xl">
-            <CatalogGate fallback={<AdminSkeleton />}>
+            {location.pathname.replace(/\/+$/, '') === '/admin' ? (
               <Suspense fallback={<AdminSkeleton />}>
                 <Outlet />
               </Suspense>
-            </CatalogGate>
+            ) : (
+              <CatalogGate fallback={<AdminSkeleton />}>
+                <Suspense fallback={<AdminSkeleton />}>
+                  <Outlet />
+                </Suspense>
+              </CatalogGate>
+            )}
           </div>
         </main>
       </div>
