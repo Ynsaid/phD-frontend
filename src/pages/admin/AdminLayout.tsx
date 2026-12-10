@@ -1,7 +1,7 @@
 import { Suspense, useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ExternalLink, Files, Flag, FolderTree, LayoutDashboard, LogOut, Menu, ShieldAlert, Upload } from 'lucide-react'
+import { ExternalLink, Files, Flag, FolderTree, LayoutDashboard, LogOut, Menu, ShieldAlert, Upload, LoaderCircle, RefreshCw } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
@@ -11,7 +11,7 @@ import LanguageSelect from '@/components/layout/LanguageSelect'
 import ThemeToggle from '@/components/layout/ThemeToggle'
 import CatalogGate from '@/components/common/CatalogGate'
 import { useAdminAuth } from '@/admin/AdminAuth'
-import { useCatalog } from '@/data/CatalogProvider'
+import { useAuthCopy } from '@/admin/auth-copy'
 import { cn } from '@/lib/utils'
 
 function AdminSkeleton() {
@@ -31,19 +31,34 @@ function AdminSkeleton() {
 export default function AdminLayout() {
   const { t } = useTranslation()
   const location = useLocation()
-  const { email, signOut } = useAdminAuth()
-  const { data } = useCatalog()
+  const { email, status, pending, signOut, refreshSession } = useAdminAuth()
+  const copy = useAuthCopy()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [logoutError, setLogoutError] = useState(false)
 
-  if (!email) return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />
+  if (status === 'checking') return (
+    <div className="mx-auto max-w-6xl p-8"><AdminSkeleton /></div>
+  )
+  if (status === 'error') return (
+    <main className="mx-auto max-w-md space-y-4 p-8">
+      <p role="alert" className="text-sm text-danger">{copy.sessionError}</p>
+      <Button variant="outline" onClick={() => void refreshSession()}><RefreshCw />{t('common.retry')}</Button>
+      <Link to="/" className="block text-sm text-brand">{t('admin.viewSite')}</Link>
+    </main>
+  )
+  if (status !== 'authenticated') return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />
 
-  const openReports = data.reports.filter((r) => r.status === 'open').length
+  async function handleSignOut() {
+    setLogoutError(false)
+    try { await signOut() } catch { setLogoutError(true) }
+  }
+
   const nav = [
     { to: '/admin', label: t('admin.nav.overview'), icon: LayoutDashboard },
     { to: '/admin/documents', label: t('admin.nav.documents'), icon: Files },
     { to: '/admin/documents/new', label: t('admin.nav.upload'), icon: Upload },
     { to: '/admin/catalog', label: t('admin.nav.catalog'), icon: FolderTree },
-    { to: '/admin/reports', label: t('admin.nav.reports'), icon: Flag, badge: openReports },
+    { to: '/admin/reports', label: t('admin.nav.reports'), icon: Flag },
   ]
 
   const sidebar = (
@@ -69,11 +84,7 @@ export default function AdminLayout() {
               >
                 <item.icon className="size-4" aria-hidden />
                 <span className="flex-1">{item.label}</span>
-                {item.badge ? (
-                  <span className="min-w-5 rounded-full bg-primary px-1.5 text-center text-[11px] font-semibold leading-5 text-primary-foreground tabular" aria-label={t('admin.nav.openReports', { count: item.badge })}>
-                    {item.badge}
-                  </span>
-                ) : null}
+
               </NavLink>
             </li>
           ))}
@@ -83,18 +94,19 @@ export default function AdminLayout() {
         <div className="mb-2 rounded-lg border border-warning/25 bg-warning-soft/60 p-3 text-xs text-foreground/80">
           <p className="flex items-center gap-1.5 font-medium text-foreground">
             <ShieldAlert className="size-3.5 text-warning" aria-hidden />
-            {t('admin.prototype.title')}
+            {copy.prototypeTitle}
           </p>
-          <p className="mt-1 text-pretty">{t('admin.prototype.body')}</p>
+          <p className="mt-1 text-pretty">{copy.prototypeBody}</p>
         </div>
         <Link to="/" className="flex h-10 items-center gap-3 rounded-md px-3 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground">
           <ExternalLink className="size-4" aria-hidden />
           {t('admin.viewSite')}
         </Link>
-        <button type="button" onClick={signOut} className="flex h-10 w-full items-center gap-3 rounded-md px-3 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground">
-          <LogOut className="size-4 rtl:rotate-180" aria-hidden />
+        <button type="button" disabled={!!pending} onClick={() => void handleSignOut()} className="flex h-10 w-full items-center gap-3 rounded-md px-3 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground">
+          {pending === 'signingOut' ? <LoaderCircle className="size-4 animate-spin" /> : <LogOut className="size-4 rtl:rotate-180" aria-hidden />}
           {t('admin.signOut')}
         </button>
+        {logoutError && <p role="alert" className="px-3 text-xs text-danger">{copy.logoutError}</p>}
       </div>
     </div>
   )

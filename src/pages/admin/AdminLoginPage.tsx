@@ -1,42 +1,49 @@
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, KeyRound, LoaderCircle, ShieldAlert } from 'lucide-react'
+import { ArrowLeft, KeyRound, LoaderCircle, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import Logo from '@/components/common/Logo'
 import LanguageSelect from '@/components/layout/LanguageSelect'
 import ThemeToggle from '@/components/layout/ThemeToggle'
-import { DEMO_ADMIN, useAdminAuth } from '@/admin/AdminAuth'
+import { useAdminAuth } from '@/admin/AdminAuth'
+import { ApiError } from '@/api/client'
+import { useAuthCopy } from '@/admin/auth-copy'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 export default function AdminLoginPage() {
   const { t } = useTranslation()
-  const navigate = useNavigate()
   const location = useLocation()
-  const { email: session, signIn } = useAdminAuth()
+  const { status, pending, signIn, refreshSession } = useAdminAuth()
+  const copy = useAuthCopy()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
-  const from = (location.state as { from?: string } | null)?.from ?? '/admin'
+  const requestedFrom = (location.state as { from?: unknown } | null)?.from
+  const from = typeof requestedFrom === 'string' && /^\/admin(?:\/documents(?:\/new|\/[a-f0-9-]+\/edit)?|\/catalog|\/reports)?$/i.test(requestedFrom)
+    ? requestedFrom : '/admin'
   useDocumentTitle(t('admin.login.title'))
 
-  if (session) return <Navigate to={from} replace />
+  if (status === 'authenticated') return <Navigate to={from} replace />
 
   async function submit(event: FormEvent) {
     event.preventDefault()
+    if (pending || status === 'checking' || status === 'error') return
     if (!email.trim() || !password) {
       setError(t('admin.login.missing'))
       return
     }
-    setPending(true)
     setError(null)
-    const ok = await signIn(email, password)
-    setPending(false)
-    if (ok) navigate(from, { replace: true })
-    else setError(t('admin.login.invalid'))
+    try {
+      const ok = await signIn(email, password)
+      if (!ok) setError(copy.invalid)
+    } catch (error) {
+      setError(error instanceof ApiError && error.status === 429 ? copy.rateLimit : copy.loginError)
+    } finally {
+      setPassword('')
+    }
   }
 
   return (
@@ -56,47 +63,36 @@ export default function AdminLoginPage() {
             </span>
             <h1 className="mt-5 text-xl font-semibold">{t('admin.login.title')}</h1>
             <p className="mt-1 text-sm text-muted-foreground">{t('admin.login.subtitle')}</p>
-            <form onSubmit={submit} noValidate className="mt-6 grid gap-4">
+            {status === 'checking' ? (
+              <p role="status" className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
+                <LoaderCircle className="size-4 animate-spin" />{t('common.loading')}
+              </p>
+            ) : status === 'error' ? (
+              <div className="mt-6 space-y-3">
+                <p role="alert" className="text-sm text-danger">{copy.sessionError}</p>
+                <Button type="button" variant="outline" onClick={() => void refreshSession()}><RefreshCw />{t('common.retry')}</Button>
+              </div>
+            ) : (
+            <form onSubmit={submit} className="mt-6 grid gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="admin-email">{t('admin.login.email')}</Label>
-                <Input id="admin-email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!error} />
+                <Input id="admin-email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!error} required disabled={!!pending} />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="admin-password">{t('admin.login.password')}</Label>
-                <Input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!error} />
+                <Input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!error} required disabled={!!pending} />
               </div>
               {error && (
                 <p role="alert" className="text-sm text-danger">
                   {error}
                 </p>
               )}
-              <Button type="submit" disabled={pending} className="mt-1">
+              <Button type="submit" disabled={!!pending} className="mt-1">
                 {pending && <LoaderCircle className="animate-spin" />}
                 {t('admin.login.submit')}
               </Button>
             </form>
-            <div className="mt-6 rounded-lg border border-warning/25 bg-warning-soft/60 p-3.5 text-xs">
-              <p className="flex items-center gap-1.5 font-medium">
-                <ShieldAlert className="size-3.5 text-warning" aria-hidden />
-                {t('admin.login.demoTitle')}
-              </p>
-              <p className="mt-1.5 text-foreground/80">{t('admin.login.demoBody')}</p>
-              <p className="mt-2 font-mono text-[11px]" dir="ltr">
-                {DEMO_ADMIN.email} · {DEMO_ADMIN.password}
-              </p>
-              <Button
-                variant="link"
-                size="xs"
-                className="mt-1 px-0"
-                onClick={() => {
-                  setEmail(DEMO_ADMIN.email)
-                  setPassword(DEMO_ADMIN.password)
-                  setError(null)
-                }}
-              >
-                {t('admin.login.useDemo')}
-              </Button>
-            </div>
+            )}
           </div>
           <Link to="/" className="mx-auto mt-6 flex w-fit items-center gap-1.5 rounded-sm text-sm text-muted-foreground hover:text-foreground">
             <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
