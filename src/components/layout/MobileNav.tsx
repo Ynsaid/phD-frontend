@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { Menu, Moon, Search, Sun } from 'lucide-react'
-import { NavLink } from 'react-router'
+import { NavLink, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { useSearchDialog } from '@/components/search/SearchDialogProvider'
 import Logo from '@/components/common/Logo'
 import { LANGUAGES } from '@/i18n'
 import { useLang } from '@/hooks/useLocale'
@@ -17,7 +16,8 @@ export default function MobileNav() {
   const { t, i18n } = useTranslation()
   const lang = useLang()
   const { theme, setTheme } = useTheme()
-  const { openSearch } = useSearchDialog()
+  const navigate = useNavigate()
+  const openSearch = () => navigate("/exams")
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>

@@ -1,11 +1,13 @@
 import { lazy, Suspense, type ReactNode } from 'react'
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 import RootLayout from '@/components/layout/RootLayout'
 import PublicLayout from '@/components/layout/PublicLayout'
 import HomePage from '@/pages/HomePage'
-import BrowseExamsPage from '@/pages/BrowseExamsPage'
-import ExamDetailPage from '@/pages/ExamDetailPage'
-import SpecializationsPage from '@/pages/SpecializationsPage'
+import ApiBrowsePage from '@/pages/ApiBrowsePage'
+import ApiExamDetailPage from '@/pages/ApiExamDetailPage'
+import FieldsPage from '@/pages/FieldsPage'
+import FieldPage from '@/pages/FieldPage'
+import LegacySpecializationRedirect from '@/pages/LegacySpecializationRedirect'
 import SpecializationPage from '@/pages/SpecializationPage'
 import SubjectPage from '@/pages/SubjectPage'
 import UniversitiesPage from '@/pages/UniversitiesPage'
@@ -37,11 +39,15 @@ export const router = createBrowserRouter(
           element: <PublicLayout />,
           children: [
             { index: true, element: <HomePage /> },
-            { path: 'exams', element: <BrowseExamsPage /> },
-            { path: 'exams/:examId', element: <ExamDetailPage /> },
-            { path: 'specializations', element: <SpecializationsPage /> },
-            { path: 'specializations/:specSlug', element: <SpecializationPage /> },
-            { path: 'specializations/:specSlug/:subjectSlug', element: <SubjectPage /> },
+            { path: 'exams', element: <ApiBrowsePage /> },
+            { path: 'exams/:examId', element: <ApiExamDetailPage /> },
+            { path: 'fields', element: <FieldsPage /> },
+            { path: 'fields/:fieldSlug', element: <FieldPage /> },
+            { path: 'fields/:fieldSlug/:specSlug', element: <SpecializationPage /> },
+            { path: 'fields/:fieldSlug/:specSlug/:subjectSlug', element: <SubjectPage /> },
+            { path: 'specializations', element: <Navigate to="/fields" replace /> },
+            { path: 'specializations/:specSlug', element: <LegacySpecializationRedirect /> },
+            { path: 'specializations/:specSlug/:subjectSlug', element: <LegacySpecializationRedirect /> },
             { path: 'universities', element: <UniversitiesPage /> },
             { path: 'about', element: <AboutPage /> },
             { path: '*', element: <NotFoundPage /> },

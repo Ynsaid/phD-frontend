@@ -1,4 +1,17 @@
 const en = {
+  apiPages: {
+    fileActionsPending: "PDF preview and download will be connected in the next integration step.",
+    fields: "Academic fields",
+    fieldsDescription: "Choose an academic field to explore its specializations.",
+    noFields: "No academic fields yet",
+    fieldNotFound: "Academic field not found",
+    chooseField: "Choose an academic field",
+    pagination: "Pagination",
+    previous: "Previous",
+    next: "Next",
+    all: "All",
+    year: "Academic year",
+  },
   brand: { homeLabel: "PhD.dz — home" },
   a11y: { breadcrumb: "Breadcrumb", mainNav: "Main navigation", skip: "Skip to content" },
   nav: {

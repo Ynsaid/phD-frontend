@@ -1,21 +1,19 @@
 import { Search } from 'lucide-react'
-import { NavLink } from 'react-router'
+import { NavLink, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import Container from '@/components/common/Container'
 import Logo from '@/components/common/Logo'
-import { useSearchDialog } from '@/components/search/SearchDialogProvider'
 import { cn } from '@/lib/utils'
 import LanguageSelect from './LanguageSelect'
 import MobileNav from './MobileNav'
 import ThemeToggle from './ThemeToggle'
 import { NAV_ITEMS } from './nav-items'
 
-const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
-
 export default function SiteHeader() {
   const { t } = useTranslation()
-  const { openSearch } = useSearchDialog()
+  const navigate = useNavigate()
+  const openSearch = () => navigate("/exams")
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
@@ -46,14 +44,11 @@ export default function SiteHeader() {
           <button
             type="button"
             onClick={openSearch}
-            aria-keyshortcuts="Control+K Meta+K /"
             className="me-1 hidden h-9 w-56 items-center gap-2 rounded-md border bg-muted/50 ps-3 pe-1.5 text-sm text-muted-foreground transition-colors hover:border-foreground/15 hover:bg-accent hover:text-foreground md:flex xl:w-72"
           >
             <Search className="size-4 shrink-0" />
             <span className="flex-1 truncate text-start">{t('search.trigger')}</span>
-            <kbd className="rounded border bg-background px-1.5 py-0.5 font-sans text-[11px] font-medium text-muted-foreground" dir="ltr">
-              {isMac ? '⌘K' : 'Ctrl K'}
-            </kbd>
+
           </button>
           <Button variant="ghost" size="icon" className="md:hidden" onClick={openSearch} aria-label={t('search.open')}>
             <Search className="size-5" />

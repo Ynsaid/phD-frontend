@@ -1,6 +1,5 @@
 import { Outlet } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import SampleDataBanner from './SampleDataBanner'
 import SiteHeader from './SiteHeader'
 import SiteFooter from './SiteFooter'
 import OfflineBanner from './OfflineBanner'
@@ -15,7 +14,6 @@ export default function PublicLayout() {
       >
         {t('a11y.skip')}
       </a>
-      <SampleDataBanner />
       <SiteHeader />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <Outlet />

@@ -9,6 +9,19 @@ const papers = {
 }
 
 const ar = {
+  apiPages: {
+    fileActionsPending: "سيتم ربط معاينة وتحميل ملفات PDF في مرحلة التكامل القادمة.",
+    fields: "الميادين الأكاديمية",
+    fieldsDescription: "اختر ميدانًا لاستكشاف تخصصاته.",
+    noFields: "لا توجد ميادين بعد",
+    fieldNotFound: "الميدان غير موجود",
+    chooseField: "اختر الميدان الأكاديمي",
+    pagination: "ترقيم الصفحات",
+    previous: "السابق",
+    next: "التالي",
+    all: "الكل",
+    year: "السنة الجامعية",
+  },
   brand: { homeLabel: "PhD.dz — الصفحة الرئيسية" },
   a11y: { breadcrumb: "مسار التنقل", mainNav: "التنقل الرئيسي", skip: "الانتقال إلى المحتوى" },
   nav: {

@@ -1,6 +1,19 @@
 import type { Translation } from './en'
 
 const fr: Translation = {
+  apiPages: {
+    fileActionsPending: "La prévisualisation et le téléchargement PDF seront connectés à la prochaine étape.",
+    fields: "Domaines académiques",
+    fieldsDescription: "Choisissez un domaine pour explorer ses spécialités.",
+    noFields: "Aucun domaine pour le moment",
+    fieldNotFound: "Domaine introuvable",
+    chooseField: "Choisissez un domaine",
+    pagination: "Pagination",
+    previous: "Précédent",
+    next: "Suivant",
+    all: "Tous",
+    year: "Année universitaire",
+  },
   brand: { homeLabel: "PhD.dz — accueil" },
   a11y: { breadcrumb: "Fil d'Ariane", mainNav: "Navigation principale", skip: "Aller au contenu" },
   nav: {

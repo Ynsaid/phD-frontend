@@ -2,13 +2,15 @@ import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import Container from '@/components/common/Container'
 import Logo from '@/components/common/Logo'
-import { useCatalog } from '@/data/CatalogProvider'
-import { useLocalize } from '@/hooks/useLocale'
+import { useSpecializations } from '@/hooks/queries/useCatalog'
+import { getLocalizedName } from '@/lib/localization'
+import { specializationPath } from '@/lib/catalog-routes'
+import { useLang } from '@/hooks/useLocale'
 
 export default function SiteFooter() {
   const { t } = useTranslation()
-  const { data } = useCatalog()
-  const L = useLocalize()
+  const { data: specs = [] } = useSpecializations()
+  const lang = useLang()
   const linkClass = 'text-sm text-muted-foreground transition-colors hover:text-foreground'
 
   return (
@@ -24,9 +26,9 @@ export default function SiteFooter() {
           </h2>
           <ul className="mt-3 grid gap-2.5">
             <li><Link className={linkClass} to="/exams">{t('nav.browse')}</Link></li>
-            <li><Link className={linkClass} to="/specializations">{t('nav.specializations')}</Link></li>
+            <li><Link className={linkClass} to="/fields">{t('apiPages.fields')}</Link></li>
             <li><Link className={linkClass} to="/universities">{t('nav.universities')}</Link></li>
-            <li><Link className={linkClass} to="/exams?sort=added">{t('footer.recent')}</Link></li>
+            <li><Link className={linkClass} to="/exams?sort=recent">{t('footer.recent')}</Link></li>
           </ul>
         </nav>
         <nav aria-labelledby="footer-specs">
@@ -34,10 +36,10 @@ export default function SiteFooter() {
             {t('nav.specializations')}
           </h2>
           <ul className="mt-3 grid gap-2.5">
-            {data.specializations.slice(0, 4).map((spec) => (
+            {specs.slice(0, 4).map((spec) => (
               <li key={spec.id}>
-                <Link className={linkClass} to={`/specializations/${spec.slug}`}>
-                  {L(spec.name)}
+                <Link className={linkClass} to={specializationPath(spec.field.slug, spec.slug)}>
+                  {getLocalizedName(spec, lang)}
                 </Link>
               </li>
             ))}
@@ -58,7 +60,6 @@ export default function SiteFooter() {
       <div className="border-t">
         <Container className="flex flex-col gap-2 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} PhD.dz · {t('footer.independent')}</p>
-          <p>{t('footer.prototype')}</p>
         </Container>
       </div>
     </footer>
