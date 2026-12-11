@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import {
   Archive, CircleCheck, FileText, Files, RefreshCw,
-  ExternalLink, FileQuestion, LoaderCircle, WifiOff,
+  ExternalLink, FileQuestion, LoaderCircle, WifiOff, Flag,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -11,6 +11,8 @@ import type { ApiExamStatus } from '@/api/types'
 import { ApiError } from '@/api/client'
 import { useAdminAuth } from '@/admin/AdminAuth'
 import { useAdminOverview } from '@/hooks/queries/useAdminOverview'
+import { useOpenReportCount } from '@/hooks/queries/useReports'
+import { useReportsCopy } from '@/admin/reports-copy'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useLang } from '@/hooks/useLocale'
 
@@ -18,7 +20,6 @@ const labels = {
   en: {
     total: 'All exam papers', published: 'Published', drafts: 'Drafts', archived: 'Archived',
     documents: 'Exam papers — first page', noDocs: 'No exam papers yet.',
-    readOnly: 'This overview reads real backend data. Editing, upload and catalog management will be connected in subsequent stages.',
     title: 'Title', university: 'University', year: 'Academic year', status: 'Status',
     file: 'PDF', solution: 'Solution', updated: 'Updated', publicPage: 'View public page',
     pageInfo: 'Showing up to 10 records from the admin API.',
@@ -28,7 +29,6 @@ const labels = {
   fr: {
     total: 'Tous les sujets', published: 'Publiés', drafts: 'Brouillons', archived: 'Archivés',
     documents: 'Sujets — première page', noDocs: 'Aucun sujet pour le moment.',
-    readOnly: 'Cette vue utilise les données réelles du serveur. La modification, le dépôt et le catalogue seront intégrés aux prochaines étapes.',
     title: 'Titre', university: 'Université', year: 'Année universitaire', status: 'Statut',
     file: 'PDF', solution: 'Corrigé', updated: 'Mis à jour', publicPage: 'Voir la page publique',
     pageInfo: 'Jusqu’à 10 sujets provenant de l’API d’administration.',
@@ -38,7 +38,6 @@ const labels = {
   ar: {
     total: 'إجمالي المواضيع', published: 'المواضيع المنشورة', drafts: 'المسودات', archived: 'المواضيع المؤرشفة',
     documents: 'مواضيع الدكتوراه — الصفحة الأولى', noDocs: 'لا توجد مواضيع بعد.',
-    readOnly: 'تعرض هذه اللوحة بيانات الخادم الحقيقية. ستُربط عمليات التعديل والرفع وإدارة الكتالوج في المراحل القادمة.',
     title: 'عنوان الموضوع', university: 'الجامعة', year: 'السنة الجامعية', status: 'الحالة',
     file: 'PDF', solution: 'الحل', updated: 'آخر تحديث', publicPage: 'عرض الصفحة العامة',
     pageInfo: 'عرض ما يصل إلى 10 مواضيع قادمة من واجهة الإدارة.',
@@ -53,6 +52,8 @@ export default function AdminOverviewPage() {
   const copy = labels[lang]
   const { refreshSession, pending } = useAdminAuth()
   const query = useAdminOverview()
+  const openReports = useOpenReportCount()
+  const reportsCopy = useReportsCopy()
   useDocumentTitle(t('admin.overview.title'))
 
   const number = new Intl.NumberFormat(lang)
@@ -76,8 +77,8 @@ export default function AdminOverviewPage() {
           <h1 className="text-2xl font-semibold">{t('admin.overview.title')}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{t('admin.overview.description')}</p>
         </div>
-        <Button type="button" variant="outline" disabled={query.isFetching || !!pending}
-          onClick={() => void query.refetch()}>
+        <Button type="button" variant="outline" disabled={query.isFetching || openReports.isFetching || !!pending}
+          onClick={() => { void query.refetch(); void openReports.refetch() }}>
           {query.isFetching ? <LoaderCircle className="animate-spin" /> : <RefreshCw />}
           {copy.refresh}
         </Button>
@@ -165,7 +166,14 @@ export default function AdminOverviewPage() {
         </>
       )}
 
-      <p className="rounded-lg border bg-muted/30 p-4 text-xs text-muted-foreground">{copy.readOnly}</p>
+      <Link to="/admin/reports" className="block rounded-xl border bg-card p-5 transition-colors hover:bg-muted/30">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm text-muted-foreground">{reportsCopy.openCount}</p><Flag className="size-5 text-amber-600 dark:text-amber-400" aria-hidden />
+        </div>
+        {pending === 'signingOut' || openReports.isPending ? <Skeleton className="mt-3 h-8 w-20" /> :
+          openReports.isError || openReports.data == null ? <p className="mt-3 text-sm text-muted-foreground">{reportsCopy.error}</p> :
+            <p className="mt-3 text-3xl font-semibold tabular-nums">{number.format(openReports.data)}</p>}
+      </Link>
     </section>
   )
 }

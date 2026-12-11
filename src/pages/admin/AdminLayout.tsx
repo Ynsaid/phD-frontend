@@ -1,7 +1,7 @@
 import { Suspense, useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ExternalLink, Files, Flag, FolderTree, LayoutDashboard, LogOut, Menu, ShieldAlert, Upload, LoaderCircle, RefreshCw } from 'lucide-react'
+import { ExternalLink, Files, Flag, FolderTree, LayoutDashboard, LogOut, Menu, Upload, LoaderCircle, RefreshCw } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
@@ -9,9 +9,10 @@ import { Skeleton } from '@/components/ui/skeleton'
 import Logo from '@/components/common/Logo'
 import LanguageSelect from '@/components/layout/LanguageSelect'
 import ThemeToggle from '@/components/layout/ThemeToggle'
-import CatalogGate from '@/components/common/CatalogGate'
 import { useAdminAuth } from '@/admin/AdminAuth'
 import { useAuthCopy } from '@/admin/auth-copy'
+import { useReportsCopy } from '@/admin/reports-copy'
+import { useOpenReportCount } from '@/hooks/queries/useReports'
 import { cn } from '@/lib/utils'
 
 function AdminSkeleton() {
@@ -33,6 +34,8 @@ export default function AdminLayout() {
   const location = useLocation()
   const { email, status, pending, signOut, refreshSession } = useAdminAuth()
   const copy = useAuthCopy()
+  const reportCopy = useReportsCopy()
+  const openReports = useOpenReportCount()
   const [menuOpen, setMenuOpen] = useState(false)
   const [logoutError, setLogoutError] = useState(false)
 
@@ -84,20 +87,14 @@ export default function AdminLayout() {
               >
                 <item.icon className="size-4" aria-hidden />
                 <span className="flex-1">{item.label}</span>
-
+                {item.to === '/admin/reports' && !openReports.isError && openReports.data != null && openReports.data > 0 &&
+                  <span className="min-w-5 rounded-full bg-primary px-1.5 text-center text-xs font-semibold text-primary-foreground tabular-nums" aria-label={reportCopy.openCount + ': ' + openReports.data}>{openReports.data > 99 ? '99+' : openReports.data}</span>}
               </NavLink>
             </li>
           ))}
         </ul>
       </nav>
       <div className="space-y-1 border-t p-3">
-        <div className="mb-2 rounded-lg border border-warning/25 bg-warning-soft/60 p-3 text-xs text-foreground/80">
-          <p className="flex items-center gap-1.5 font-medium text-foreground">
-            <ShieldAlert className="size-3.5 text-warning" aria-hidden />
-            {copy.prototypeTitle}
-          </p>
-          <p className="mt-1 text-pretty">{copy.prototypeBody}</p>
-        </div>
         <Link to="/" className="flex h-10 items-center gap-3 rounded-md px-3 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground">
           <ExternalLink className="size-4" aria-hidden />
           {t('admin.viewSite')}
@@ -139,17 +136,9 @@ export default function AdminLayout() {
         </header>
         <main id="main" className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <div className="mx-auto max-w-6xl">
-            {(/^\/admin(?:\/catalog|\/documents(?:\/new|\/[^/]+\/edit)?)?\/*$/.test(location.pathname)) ? (
-              <Suspense fallback={<AdminSkeleton />}>
-                <Outlet />
-              </Suspense>
-            ) : (
-              <CatalogGate fallback={<AdminSkeleton />}>
-                <Suspense fallback={<AdminSkeleton />}>
-                  <Outlet />
-                </Suspense>
-              </CatalogGate>
-            )}
+            <Suspense fallback={<AdminSkeleton />}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
       </div>

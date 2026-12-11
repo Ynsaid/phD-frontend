@@ -1,120 +1,115 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
-import { Check, Inbox, Mail, Pencil, Trash2, Undo2 } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { useQueryClient } from '@tanstack/react-query'
+import { Flag, LoaderCircle, RefreshCw, ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import EmptyState from '@/components/common/EmptyState'
-import ConfirmDelete from '@/admin/ConfirmDelete'
-import { useCatalog } from '@/data/CatalogProvider'
-import type { IssueReport } from '@/data/types'
+import { Badge } from '@/components/ui/badge'
+import { Skeleton } from '@/components/ui/skeleton'
+import { useAdminAuth } from '@/admin/AdminAuth'
+import { reportError, useReportsCopy } from '@/admin/reports-copy'
+import { reportsApi, reportStatuses, type ApiReport, type ReportStatus } from '@/api/reports.api'
+import { reportKeys, useAdminReports } from '@/hooks/queries/useReports'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useLang } from '@/hooks/useLocale'
-import { formatDate } from '@/lib/format'
-import { cn } from '@/lib/utils'
-import AdminPageHeader from './AdminPageHeader'
-
-const FILTERS = ['open', 'resolved', 'all'] as const
-type Filter = (typeof FILTERS)[number]
 
 export default function AdminReportsPage() {
-  const { t } = useTranslation()
+  const c = useReportsCopy()
   const lang = useLang()
-  const { data, index, setReportStatus, deleteReport } = useCatalog()
-  const [filter, setFilter] = useState<Filter>('open')
-  const [toDelete, setToDelete] = useState<IssueReport | null>(null)
-  useDocumentTitle(t('admin.nav.reports'))
+  const { admin,status:authStatus,pending } = useAdminAuth()
+  const cache = useQueryClient()
+  const [status,setStatus] = useState<ReportStatus | ''>('OPEN')
+  const [examId,setExamId] = useState<string | undefined>()
+  const [page,setPage] = useState(1)
+  const [busy,setBusy] = useState(false)
+  const [stale,setStale] = useState(false)
+  const [message,setMessage] = useState('')
+  const [error,setError] = useState('')
+  const lock = useRef(false)
+  useDocumentTitle(c.title)
+  const query = useAdminReports({status:status || undefined,examId,page,limit:20})
+  const data = query.data
+  const totalPages = Math.max(1,data?.pagination.totalPages ?? 1)
+  const allowed = authStatus === 'authenticated' && !!admin && !pending
 
-  const reports = data.reports.filter((r) => filter === 'all' || r.status === filter).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+  useEffect(()=>{
+    if (!busy && query.isSuccess && page > totalPages) setPage(totalPages)
+  },[busy,query.isSuccess,page,totalPages])
 
-  async function toggle(report: IssueReport) {
-    const next = report.status === 'open' ? 'resolved' : 'open'
-    await setReportStatus(report.id, next)
-    toast.success(next === 'resolved' ? t('admin.reports.resolvedToast') : t('admin.reports.reopenedToast'))
+  const date = new Intl.DateTimeFormat(lang,{dateStyle:'medium',timeStyle:'short'})
+  const format = (value:string|null) => value && !Number.isNaN(Date.parse(value)) ? date.format(new Date(value)) : '—'
+  const disabled = busy || stale || !allowed || query.isFetching || query.isError
+  const actionLabel = (target:ReportStatus) => target==='OPEN'?c.reopen:target==='RESOLVED'?c.resolve:c.dismiss
+
+  async function refresh() {
+    await cache.invalidateQueries({queryKey:reportKeys.root(admin?.id ?? null)}, {throwOnError:true})
   }
 
-  return (
-    <>
-      <AdminPageHeader title={t('admin.reports.title')} description={t('admin.reports.description')} />
-      <div className="flex gap-1" role="group" aria-label={t('admin.reports.filterLabel')}>
-        {FILTERS.map((f) => (
-          <button
-            key={f}
-            type="button"
-            aria-pressed={filter === f}
-            onClick={() => setFilter(f)}
-            className={cn(
-              'inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-sm font-medium transition-colors',
-              filter === f ? 'border-foreground/15 bg-background text-foreground shadow-xs' : 'border-transparent text-muted-foreground hover:bg-accent hover:text-foreground',
-            )}
-          >
-            {t(`admin.reports.filters.${f}`)}
-            <span className="text-xs text-muted-foreground tabular">{data.reports.filter((r) => f === 'all' || r.status === f).length}</span>
-          </button>
-        ))}
-      </div>
+  async function perform(row:ApiReport,target:ReportStatus) {
+    if (disabled || lock.current || row.status===target) return
+    if (!window.confirm(c.confirm+'\n'+row.exam.title+'\n'+c[row.status]+' → '+c[target])) return
+    lock.current=true;setBusy(true);setError('');setMessage('')
+    try {
+      await reportsApi.updateStatus(row.id,target,row.status)
+      setMessage(c.saved)
+    } catch(err) { setError(reportError(err,c)) }
+    finally {
+      try { await refresh();setStale(false) }
+      catch {setStale(true);setError(c.refreshFailed)}
+      lock.current=false;setBusy(false)
+    }
+  }
 
-      {reports.length === 0 ? (
-        <EmptyState className="mt-5" icon={Inbox} title={t(`admin.reports.empty.${filter}`)} description={t('admin.reports.empty.body')} />
-      ) : (
-        <ul className="mt-5 grid gap-3">
-          {reports.map((report) => {
-            const exam = index.examById.get(report.examId)
-            return (
-              <li key={report.id} className="rounded-xl border bg-card p-4 sm:p-5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant={report.status === 'open' ? 'warning' : 'success'}>{t(`admin.reports.status.${report.status}`)}</Badge>
-                  <Badge variant="outline">{t(`report.reasons.${report.reason}`)}</Badge>
-                  <span className="ms-auto text-xs text-muted-foreground">{formatDate(report.createdAt, lang)}</span>
-                </div>
-                <p className="mt-3 font-medium leading-snug" dir="auto" lang={exam?.language}>
-                  {exam?.title ?? t('admin.reports.deletedExam')}
-                </p>
-                {report.message && <p className="mt-2 text-sm text-muted-foreground text-pretty">{report.message}</p>}
-                {report.email && (
-                  <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Mail className="size-3.5" aria-hidden />
-                    <a href={`mailto:${report.email}`} className="hover:underline" dir="ltr">
-                      {report.email}
-                    </a>
-                  </p>
-                )}
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <Button size="sm" variant={report.status === 'open' ? 'default' : 'outline'} onClick={() => void toggle(report)}>
-                    {report.status === 'open' ? <Check /> : <Undo2 />}
-                    {report.status === 'open' ? t('admin.reports.resolve') : t('admin.reports.reopen')}
-                  </Button>
-                  {exam && (
-                    <Button asChild size="sm" variant="outline">
-                      <Link to={`/admin/documents/${exam.id}/edit`}>
-                        <Pencil />
-                        {t('admin.reports.editDocument')}
-                      </Link>
-                    </Button>
-                  )}
-                  <Button size="sm" variant="ghost" className="text-muted-foreground hover:text-danger" onClick={() => setToDelete(report)}>
-                    <Trash2 />
-                    {t('common.delete')}
-                  </Button>
-                </div>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+  async function reload() {
+    if(!allowed || lock.current)return
+    lock.current=true;setBusy(true);setMessage('');setError('')
+    try {await refresh();setStale(false)}
+    catch {setStale(true);setError(c.refreshFailed)}
+    finally {lock.current=false;setBusy(false)}
+  }
 
-      <ConfirmDelete
-        open={!!toDelete}
-        onOpenChange={(open) => !open && setToDelete(null)}
-        title={t('admin.reports.deleteConfirm.title')}
-        description={t('admin.reports.deleteConfirm.body')}
-        onConfirm={() => {
-          if (!toDelete) return
-          void deleteReport(toDelete.id).then(() => toast.success(t('admin.reports.deletedToast')))
-          setToDelete(null)
-        }}
-      />
-    </>
-  )
+  function changeFilter(nextStatus:ReportStatus|'',nextExam?:string) {
+    setStatus(nextStatus);setExamId(nextExam);setPage(1);setError('');setMessage('')
+  }
+
+  return <section className="space-y-5">
+    <header className="flex items-start justify-between gap-3">
+      <div><h1 className="text-2xl font-semibold">{c.title}</h1><p className="mt-1 text-sm text-muted-foreground">{c.subtitle}</p></div>
+      <Button type="button" variant="outline" disabled={busy || query.isFetching || !allowed} onClick={()=>void reload()}>{busy||query.isFetching?<LoaderCircle className="animate-spin"/>:<RefreshCw/>}{c.refresh}</Button>
+    </header>
+    <div className="flex flex-wrap items-center gap-2">
+      <label htmlFor="report-status-filter" className="text-sm">{c.status}</label>
+      <select id="report-status-filter" value={status} disabled={busy || !allowed} onChange={e=>changeFilter(e.target.value as ReportStatus|'',examId)} className="h-10 rounded-md border bg-background px-3 text-sm">
+        <option value="">{c.all}</option>{reportStatuses.map(s=><option key={s} value={s}>{c[s]}</option>)}
+      </select>
+      {examId&&<Button variant="outline" disabled={busy} onClick={()=>changeFilter(status)}>{c.clearExam}</Button>}
+    </div>
+    {message&&<p role="status" className="rounded-lg border p-3 text-sm text-green-600 dark:text-green-400">{message}</p>}
+    {error&&<p role="alert" className="rounded-lg border border-red-500/30 p-3 text-sm">{error}</p>}
+    {query.isPending || pending==='signingOut' ? <Skeleton className="h-64 rounded-xl"/> :
+      query.isError||!data ? <div role="alert" className="space-y-3 rounded-xl border p-5"><p>{reportError(query.error,c)}</p><Button variant="outline" disabled={busy || !allowed} onClick={()=>void reload()}>{c.retry}</Button></div> :
+      <>
+        {data.data.length===0 ? <div className="rounded-xl border bg-card p-10 text-center text-muted-foreground"><Flag className="mx-auto size-8"/><p className="mt-3 text-sm">{c.empty}</p></div> :
+          <ul className="space-y-3">{data.data.map(row=><li key={row.id} className="space-y-3 rounded-xl border bg-card p-4 sm:p-5">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0"><p className="text-xs text-muted-foreground">{c.exam}</p><h2 className="break-words font-semibold">{row.exam.title}</h2></div>
+              <Badge variant={row.status==='OPEN'?'brand':'muted'}>{c[row.status]}</Badge>
+            </div>
+            <p className="text-sm font-medium">{c.reason}: {c[row.reason]}</p>
+            <p className="whitespace-pre-wrap break-all rounded-md bg-muted/30 p-3 text-sm">{row.message || c.noMessage}</p>
+            <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
+              <span>{c.created}: {format(row.createdAt)}</span><span>{c.reviewed}: {format(row.reviewedAt)}</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+              {reportStatuses.filter(target=>target!==row.status).map(target=><Button key={target} type="button" variant="outline" size="sm" disabled={disabled} onClick={()=>void perform(row,target)}>{actionLabel(target)}</Button>)}
+              <Button type="button" variant="ghost" size="sm" disabled={busy || examId===row.examId} onClick={()=>changeFilter(status,row.examId)}>{c.filterExam}</Button>
+              {row.exam.status==='PUBLISHED'?<Button variant="ghost" size="sm" asChild><Link to={'/exams/'+encodeURIComponent(row.examId)}><ExternalLink/>{c.publicPage}</Link></Button>:<span className="text-xs text-muted-foreground">{c.unpublished}</span>}
+            </div>
+          </li>)}</ul>}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Button variant="outline" disabled={busy || page<=1} onClick={()=>setPage(p=>p-1)}>{c.previous}</Button>
+          <span className="text-sm text-muted-foreground">{c.page} {page} / {totalPages} · {data.pagination.total}</span>
+          <Button variant="outline" disabled={busy || !data.pagination.hasNextPage || page>=100000} onClick={()=>setPage(p=>p+1)}>{c.next}</Button>
+        </div>
+      </>}
+  </section>
 }

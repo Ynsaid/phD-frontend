@@ -26,6 +26,7 @@ import {
 } from '@/components/common/Skeletons'
 
 import ApiFileActions from '@/components/exams/ApiFileActions'
+import ApiReportDialog from '@/components/exams/ApiReportDialog'
 
 import { NotFoundContent } from './NotFoundPage'
 
@@ -240,6 +241,16 @@ export default function ApiExamDetailPage() {
 
                 )}
 
+              </div>
+
+
+              {/* Report an issue */}
+
+              <div className="mt-5 flex justify-end">
+                <ApiReportDialog
+                  key={exam.id}
+                  examId={exam.id}
+                />
               </div>
 
             </section>
