@@ -53,7 +53,7 @@ export default function SiteFooter() {
             <li><Link className={linkClass} to="/about">{t('nav.about')}</Link></li>
             <li><Link className={linkClass} to="/about#data">{t('footer.dataNotice')}</Link></li>
             <li><Link className={linkClass} to="/about#contribute">{t('footer.contribute')}</Link></li>
-            <li><Link className={linkClass} to="/admin">{t('footer.admin')}</Link></li>
+          
           </ul>
         </nav>
       </Container>
