@@ -116,6 +116,12 @@ const ar = {
     admin: "لوحة الإدارة",
     independent: "مشروع مستقل لا يتبع أي جامعة.",
     prototype: "نموذج أولي ببيانات تجريبية.",
+    contact: {
+      title: "تواصل معنا",
+      telegram: "تليغرام",
+      facebook: "فيسبوك",
+      whatsapp: "واتساب",
+    }
   },
   errors: {
     load: {

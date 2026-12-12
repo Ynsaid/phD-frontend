@@ -96,6 +96,12 @@ const en = {
     admin: "Admin dashboard",
     independent: "Independent project, not affiliated with any university.",
     prototype: "Prototype with sample data.",
+    contact: {
+      title: "Contact us",
+      telegram: "Telegram",
+      facebook: "Facebook",
+      whatsapp: "WhatsApp",
+    }
   },
   errors: {
     load: {

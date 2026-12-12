@@ -98,6 +98,12 @@ const fr: Translation = {
     admin: "Espace administrateur",
     independent: "Projet indépendant, sans lien avec une université.",
     prototype: "Prototype avec données d'exemple.",
+    contact: {
+      title: "Contactez-nous",
+      telegram: "Telegram",
+      facebook: "Facebook",
+      whatsapp: "WhatsApp",
+    }
   },
   errors: {
     load: {
