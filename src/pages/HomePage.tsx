@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState , useRef } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, BookOpen, Building2, FileText, Layers, Search } from 'lucide-react'
@@ -18,14 +18,16 @@ import { getLocalizedName } from '@/lib/localization'
 import { examsPath } from '@/lib/catalog-routes'
 import { formatNumber } from '@/lib/format'
 
-// Put the 5 images in /public/hero/ (1920px wide, .webp or .jpg)
+
 const HERO_IMAGES = [
   '/hero/img1.jpg',
   '/hero/img2.jpg',
   '/hero/img3.jpg',
   '/hero/img4.jpg',
-  '/hero/img1.jpgg',
+  '/hero/img1.jpg',
 ]
+
+type AppLang = ReturnType<typeof useLang>
 const SLIDE_INTERVAL = 5000
 
 function HeroSlider() {
@@ -67,6 +69,51 @@ function HeroSlider() {
   </>
 }
 
+function CountUp({ value, lang, duration = 1800 }: { value: number; lang: AppLang; duration?: number }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [inView, setInView] = useState(false)
+  const [display, setDisplay] = useState(0)
+
+  // Track whether the number is on screen (enter and leave)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.6, rootMargin: '0px 0px -10% 0px' },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    // Reset to 0 when leaving the screen, so it counts again on the next scroll
+    if (!inView) {
+      setDisplay(0)
+      return
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setDisplay(value)
+      return
+    }
+    let raf = 0
+    const start = performance.now()
+    const tick = (now: number) => {
+      const progress = Math.min((now - start) / duration, 1)
+      const eased = 1 - Math.pow(1 - progress, 3)
+      setDisplay(Math.round(value * eased))
+      if (progress < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [inView, value, duration])
+
+  return <>
+    <span ref={ref} aria-hidden>{formatNumber(display, lang)}</span>
+    <span className="sr-only">{formatNumber(value, lang)}</span>
+  </>
+}
+
 export default function HomePage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -100,7 +147,7 @@ export default function HomePage() {
   </>
 }
 
-// Centers the title, description and action of each section
+
 const headerCenter = 'mx-auto flex max-w-3xl flex-col items-center text-center [&>*]:items-center [&>*]:justify-center [&>*]:text-center'
 
 function HomeSections() {
@@ -118,14 +165,19 @@ function HomeSections() {
     { icon: Building2, label: t('stats.universities'), value: universities.data?.length },
   ]
   return <Container className="space-y-16 py-10 text-center sm:space-y-20 sm:py-14">
+    {/* Stats */  }
     <section aria-label={t('stats.label')}>
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-4">
-        {stats.map(stat => <div key={stat.label} className="flex flex-col items-center bg-card px-5 py-4 sm:px-6 sm:py-5">
-          <dt className="flex items-center justify-center gap-2 text-sm text-muted-foreground"><stat.icon className="size-4" aria-hidden />{stat.label}</dt>
-          <dd className="mt-1.5 text-2xl font-semibold tabular sm:text-3xl">{stat.value === undefined ? '—' : formatNumber(stat.value, lang)}</dd>
-        </div>)}
-      </dl>
-    </section>
+  <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-4">
+    {stats.map(stat => <div key={stat.label} className="flex flex-col items-center bg-card px-5 py-6 sm:px-6 sm:py-8">
+      <dt className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+        <stat.icon className="size-4" aria-hidden />{stat.label}
+      </dt>
+      <dd className="mt-2 text-4xl font-bold tabular sm:text-5xl lg:text-6xl">
+        {stat.value === undefined ? '—' : <CountUp value={stat.value} lang={lang} />}
+      </dd>
+    </div>)}
+  </dl>
+</section>
     <section>
       <div className={headerCenter}>
         <SectionHeader id="homepage-1" title={t('apiPages.fields')} description={t('apiPages.fieldsDescription')} action={<SectionLink to="/fields" />} />
