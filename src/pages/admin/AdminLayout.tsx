@@ -178,25 +178,25 @@ export default function AdminLayout() {
               ) : (
                 <LogOut className="size-4 rtl:rotate-180" aria-hidden />
               )}
-              {t("admin.signOut")}
+              {t("admin.signOut.signOut")}
             </button>
           </AlertDialogTrigger>
 
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>
-                {t("admin.signOutConfirm.title")}
+                {t("admin.signOut.title")}
               </AlertDialogTitle>
               <AlertDialogDescription>
-                {t("admin.signOutConfirm.description")}
+                {t("admin.signOut.description")}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>
-                {t("admin.signOutConfirm.cancel")}
+                {t("admin.signOut.cancel")}
               </AlertDialogCancel>
               <AlertDialogAction onClick={() => void handleSignOut()}>
-                {t("admin.signOut")}
+                {t("admin.signOut.signOut")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

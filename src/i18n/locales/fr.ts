@@ -1,8 +1,9 @@
-import type { Translation } from './en'
+import type { Translation } from "./en";
 
 const fr: Translation = {
   apiPages: {
-    fileActionsPending: "La prévisualisation et le téléchargement PDF seront connectés à la prochaine étape.",
+    fileActionsPending:
+      "La prévisualisation et le téléchargement PDF seront connectés à la prochaine étape.",
     fields: "Domaines académiques",
     fieldsDescription: "Choisissez un domaine pour explorer ses spécialités.",
     noFields: "Aucun domaine pour le moment",
@@ -15,7 +16,11 @@ const fr: Translation = {
     year: "Année universitaire",
   },
   brand: { homeLabel: "PhD.dz — accueil" },
-  a11y: { breadcrumb: "Fil d'Ariane", mainNav: "Navigation principale", skip: "Aller au contenu" },
+  a11y: {
+    breadcrumb: "Fil d'Ariane",
+    mainNav: "Navigation principale",
+    skip: "Aller au contenu",
+  },
   nav: {
     home: "Accueil",
     browse: "Parcourir les sujets",
@@ -43,17 +48,36 @@ const fr: Translation = {
     resultsCount_other: "{{count}} suggestions disponibles",
     dialogTitle: "Rechercher dans la bibliothèque",
     academicYear: "Année universitaire",
-    groups: { subject: "Modules", specialization: "Spécialités", exam: "Sujets d'examen", university: "Universités", year: "Années universitaires" },
+    groups: {
+      subject: "Modules",
+      specialization: "Spécialités",
+      exam: "Sujets d'examen",
+      university: "Universités",
+      year: "Années universitaires",
+    },
     empty: {
       title: "Aucun résultat pour « {{query}} »",
       body: "Vérifiez l'orthographe, essayez un terme plus court ou cherchez en français, anglais ou arabe.",
       browse: "Parcourir tous les sujets",
       specializations: "Explorer les spécialités",
     },
-    hints: { navigate: "pour naviguer", open: "pour ouvrir", languages: "Recherche en FR · EN · AR" },
+    hints: {
+      navigate: "pour naviguer",
+      open: "pour ouvrir",
+      languages: "Recherche en FR · EN · AR",
+    },
   },
-  language: { change: "Langue : {{language}}. Changer de langue", label: "Langue" },
-  theme: { toLight: "Passer en mode clair", toDark: "Passer en mode sombre", label: "Apparence", light: "Clair", dark: "Sombre" },
+  language: {
+    change: "Langue : {{language}}. Changer de langue",
+    label: "Langue",
+  },
+  theme: {
+    toLight: "Passer en mode clair",
+    toDark: "Passer en mode sombre",
+    label: "Apparence",
+    light: "Clair",
+    dark: "Sombre",
+  },
   common: {
     close: "Fermer",
     cancel: "Annuler",
@@ -89,7 +113,8 @@ const fr: Translation = {
     back: "Vous êtes de nouveau en ligne",
   },
   footer: {
-    tagline: "Une bibliothèque gratuite des anciens sujets de concours de doctorat pour les étudiants en Algérie. Aucun compte requis.",
+    tagline:
+      "Une bibliothèque gratuite des anciens sujets de concours de doctorat pour les étudiants en Algérie. Aucun compte requis.",
     explore: "Explorer",
     recent: "Ajouts récents",
     platform: "Plateforme",
@@ -103,7 +128,7 @@ const fr: Translation = {
       telegram: "Telegram",
       facebook: "Facebook",
       whatsapp: "WhatsApp",
-    }
+    },
   },
   errors: {
     load: {
@@ -119,18 +144,29 @@ const fr: Translation = {
   home: {
     eyebrow: "Gratuit · Sans inscription",
     title: "Votre préparation au doctorat commence ici.",
-    subtitle: "Explorez les anciens sujets du concours de doctorat, découvrez les modules et préparez-vous sereinement à votre prochain défi académique.",
+    subtitle:
+      "Explorez les anciens sujets du concours de doctorat, découvrez les modules et préparez-vous sereinement à votre prochain défi académique.",
     ctaBrowse: "Parcourir les sujets",
     ctaSpecializations: "Explorer les spécialités",
     try: "Essayez :",
-    specs: { title: "Explorer les spécialités", description: "Choisissez votre spécialité pour voir ses modules et ses anciens sujets." },
-    recent: { title: "Ajouts récents", description: "Les derniers sujets ajoutés à la bibliothèque." },
+    specs: {
+      title: "Explorer les spécialités",
+      description:
+        "Choisissez votre spécialité pour voir ses modules et ses anciens sujets.",
+    },
+    recent: {
+      title: "Ajouts récents",
+      description: "Les derniers sujets ajoutés à la bibliothèque.",
+    },
     covered: {
       title: "Modules les mieux couverts",
       description: "Les modules qui comptent le plus de sujets.",
       note: "Classement par nombre de sujets. Un classement par popularité apparaîtra lorsque de vraies données d'usage seront disponibles.",
     },
-    universities: { title: "Parcourir par université", description: "Accédez directement aux sujets d'un établissement." },
+    universities: {
+      title: "Parcourir par université",
+      description: "Accédez directement aux sujets d'un établissement.",
+    },
   },
   stats: {
     label: "La bibliothèque en chiffres",
@@ -160,14 +196,24 @@ const fr: Translation = {
   download: {
     success: "Téléchargement lancé",
     successSolution: "Téléchargement du corrigé lancé",
-    offline: { title: "Vous êtes hors ligne", body: "Reconnectez-vous à Internet pour télécharger ce sujet." },
-    unavailable: { title: "Ce PDF n'est pas encore disponible", body: "La fiche existe mais le fichier n'a pas été déposé. Signalez-le et nous le rechercherons." },
-    failed: { title: "Échec du téléchargement", body: "Un problème est survenu lors de la préparation du fichier. Veuillez réessayer." },
+    offline: {
+      title: "Vous êtes hors ligne",
+      body: "Reconnectez-vous à Internet pour télécharger ce sujet.",
+    },
+    unavailable: {
+      title: "Ce PDF n'est pas encore disponible",
+      body: "La fiche existe mais le fichier n'a pas été déposé. Signalez-le et nous le rechercherons.",
+    },
+    failed: {
+      title: "Échec du téléchargement",
+      body: "Un problème est survenu lors de la préparation du fichier. Veuillez réessayer.",
+    },
   },
   report: {
     action: "Signaler un problème",
     title: "Signaler un problème",
-    description: "Aidez-nous à garder la bibliothèque fiable. Les signalements sont transmis aux administrateurs.",
+    description:
+      "Aidez-nous à garder la bibliothèque fiable. Les signalements sont transmis aux administrateurs.",
     reasonLabel: "Quel est le problème ?",
     reasons: {
       "broken-file": "Le fichier ne s'ouvre pas",
@@ -180,11 +226,22 @@ const fr: Translation = {
     messageLabel: "Détails",
     messagePlaceholder: "Décrivez le problème, par ex. la page concernée.",
     emailLabel: "E-mail",
-    emailHint: "Seulement si vous souhaitez une réponse. Il ne sera jamais partagé.",
+    emailHint:
+      "Seulement si vous souhaitez une réponse. Il ne sera jamais partagé.",
     submit: "Envoyer",
-    errors: { reason: "Choisissez le type de problème.", message: "Ajoutez quelques mots (10 caractères minimum).", email: "Saisissez une adresse e-mail valide ou laissez le champ vide." },
-    success: { title: "Merci pour votre signalement", body: "Un administrateur l'examinera rapidement. Vous n'avez rien d'autre à faire." },
-    failed: { title: "Signalement non envoyé", body: "Vérifiez votre connexion et réessayez." },
+    errors: {
+      reason: "Choisissez le type de problème.",
+      message: "Ajoutez quelques mots (10 caractères minimum).",
+      email: "Saisissez une adresse e-mail valide ou laissez le champ vide.",
+    },
+    success: {
+      title: "Merci pour votre signalement",
+      body: "Un administrateur l'examinera rapidement. Vous n'avez rien d'autre à faire.",
+    },
+    failed: {
+      title: "Signalement non envoyé",
+      body: "Vérifiez votre connexion et réessayez.",
+    },
   },
   viewer: {
     loading: "Chargement de l'aperçu…",
@@ -194,11 +251,23 @@ const fr: Translation = {
     fullscreen: "Plein écran",
     exitFullscreen: "Quitter le plein écran",
     iframeTitle: "Aperçu PDF : {{title}}",
-    unsupported: { title: "Aperçu non pris en charge sur cet appareil", body: "Votre navigateur ne peut pas afficher les PDF directement. Téléchargez le fichier ou ouvrez-le dans un nouvel onglet." },
+    unsupported: {
+      title: "Aperçu non pris en charge sur cet appareil",
+      body: "Votre navigateur ne peut pas afficher les PDF directement. Téléchargez le fichier ou ouvrez-le dans un nouvel onglet.",
+    },
     error: {
-      offline: { title: "Vous êtes hors ligne", body: "Reconnectez-vous pour charger l'aperçu, puis réessayez." },
-      unavailable: { title: "Pas encore de PDF pour cette fiche", body: "Ce sujet est référencé mais son fichier n'a pas été déposé. Signalez-le pour nous aider à le retrouver." },
-      failed: { title: "Aperçu indisponible", body: "Impossible de charger l'aperçu. Réessayez ou téléchargez directement le fichier." },
+      offline: {
+        title: "Vous êtes hors ligne",
+        body: "Reconnectez-vous pour charger l'aperçu, puis réessayez.",
+      },
+      unavailable: {
+        title: "Pas encore de PDF pour cette fiche",
+        body: "Ce sujet est référencé mais son fichier n'a pas été déposé. Signalez-le pour nous aider à le retrouver.",
+      },
+      failed: {
+        title: "Aperçu indisponible",
+        body: "Impossible de charger l'aperçu. Réessayez ou téléchargez directement le fichier.",
+      },
     },
   },
   preview: { openDetails: "Ouvrir la fiche détaillée" },
@@ -236,7 +305,8 @@ const fr: Translation = {
     empty: {
       title: "Aucun sujet ne correspond à ces filtres",
       body: "Retirez un ou deux filtres pour voir plus de résultats.",
-      bodyQuery: "Rien ne correspond à « {{query}} » avec les filtres actuels. Essayez une autre orthographe ou effacez les filtres.",
+      bodyQuery:
+        "Rien ne correspond à « {{query}} » avec les filtres actuels. Essayez une autre orthographe ou effacez les filtres.",
       searchEverywhere: "Chercher dans tous les modules",
     },
     showing: "{{shown}} affichés sur {{total}}",
@@ -262,22 +332,35 @@ const fr: Translation = {
   },
   browse: {
     title: "Parcourir les sujets",
-    description: "Filtrez les anciens sujets du concours de doctorat par université, année, spécialité et module.",
+    description:
+      "Filtrez les anciens sujets du concours de doctorat par université, année, spécialité et module.",
     searchPlaceholder: "Rechercher un titre, un module, une université…",
   },
   specs: {
     title: "Spécialités",
-    description: "Choisissez une spécialité pour voir ses modules, puis un module pour trouver ses sujets.",
+    description:
+      "Choisissez une spécialité pour voir ses modules, puis un module pour trouver ses sujets.",
     field: "Domaine",
-    fieldEmpty: { title: "Aucune spécialité pour l'instant", body: "Les spécialités de ce domaine seront bientôt ajoutées." },
-    subjectIndex: { title: "Tous les modules", description: "Vous savez déjà ce qu'il vous faut ? Accédez directement au module." },
-    moreFields: "La bibliothèque commence par l'informatique. Sa structure permet d'ajouter d'autres domaines au fil du temps.",
+    fieldEmpty: {
+      title: "Aucune spécialité pour l'instant",
+      body: "Les spécialités de ce domaine seront bientôt ajoutées.",
+    },
+    subjectIndex: {
+      title: "Tous les modules",
+      description:
+        "Vous savez déjà ce qu'il vous faut ? Accédez directement au module.",
+    },
+    moreFields:
+      "La bibliothèque commence par l'informatique. Sa structure permet d'ajouter d'autres domaines au fil du temps.",
   },
   spec: {
     allPapers: "Tous les sujets de cette spécialité",
     subjectsTitle: "Modules",
     searchSubjects: "Trouver un module…",
-    noSubjects: { title: "Aucun module ne correspond à « {{query}} »", body: "Essayez un autre nom ou cherchez dans toute la bibliothèque." },
+    noSubjects: {
+      title: "Aucun module ne correspond à « {{query}} »",
+      body: "Essayez un autre nom ou cherchez dans toute la bibliothèque.",
+    },
     recentTitle: "Ajouts récents dans cette spécialité",
     othersTitle: "Autres spécialités",
   },
@@ -287,7 +370,8 @@ const fr: Translation = {
     specialization: "Spécialité introuvable",
     subject: "Module introuvable",
     exam: "Sujet introuvable",
-    examBody: "Ce sujet a peut-être été retiré ou dépublié. Recherchez-le ou parcourez des sujets similaires.",
+    examBody:
+      "Ce sujet a peut-être été retiré ou dépublié. Recherchez-le ou parcourez des sujets similaires.",
   },
   detail: {
     linkCopied: "Lien copié dans le presse-papiers",
@@ -297,7 +381,8 @@ const fr: Translation = {
     sampleBadge: "Fiche d'exemple",
     previewHelp: "L'aperçu ne s'affiche pas ?",
     downloadInstead: "Téléchargez plutôt le PDF",
-    sampleNotice: "Ceci est une fiche d'exemple du prototype. Le PDF joint est un fichier généré, pas le sujet original.",
+    sampleNotice:
+      "Ceci est une fiche d'exemple du prototype. Le PDF joint est un fichier généré, pas le sujet original.",
     description: "Description",
     actions: "Actions sur le sujet",
     noSolutionYet: "Pas encore de corrigé pour ce sujet",
@@ -319,27 +404,42 @@ const fr: Translation = {
     },
     unknown: "Inconnu",
     relatedTitle: "Sujets liés",
-    relatedDescription: "Le même module d'autres années et universités, puis des modules proches.",
+    relatedDescription:
+      "Le même module d'autres années et universités, puis des modules proches.",
     allForSubject: "Tous les sujets de ce module",
     continueTitle: "Continuer à explorer : {{spec}}",
   },
   universities: {
     title: "Universités",
-    description: "Trouvez les anciens sujets du concours de doctorat par établissement.",
+    description:
+      "Trouvez les anciens sujets du concours de doctorat par établissement.",
     count_one: "{{count}} université",
     count_other: "{{count}} universités",
     search: "Rechercher une université ou une ville…",
-    empty: { title: "Aucune université ne correspond à « {{query}} »", body: "Essayez le sigle (ex. USTHB) ou la ville." },
+    empty: {
+      title: "Aucune université ne correspond à « {{query}} »",
+      body: "Essayez le sigle (ex. USTHB) ou la ville.",
+    },
     noPapers: "Aucun sujet pour l'instant",
   },
   about: {
     title: "À propos de PhD.dz",
-    description: "Une bibliothèque simple et gratuite pour aider les étudiants en Algérie à trouver et télécharger les anciens sujets du concours de doctorat.",
+    description:
+      "Une bibliothèque simple et gratuite pour aider les étudiants en Algérie à trouver et télécharger les anciens sujets du concours de doctorat.",
     how: {
       title: "Comment ça marche",
-      find: { title: "Trouvez votre spécialité", body: "Partez d'une spécialité, ou cherchez directement par module, université ou année." },
-      choose: { title: "Choisissez un module", body: "Chaque module liste ses sujets avec l'université, l'année et la disponibilité du corrigé." },
-      download: { title: "Prévisualisez ou téléchargez", body: "Ouvrez un aperçu rapide ou téléchargez le PDF en un clic. Sans compte." },
+      find: {
+        title: "Trouvez votre spécialité",
+        body: "Partez d'une spécialité, ou cherchez directement par module, université ou année.",
+      },
+      choose: {
+        title: "Choisissez un module",
+        body: "Chaque module liste ses sujets avec l'université, l'année et la disponibilité du corrigé.",
+      },
+      download: {
+        title: "Prévisualisez ou téléchargez",
+        body: "Ouvrez un aperçu rapide ou téléchargez le PDF en un clic. Sans compte.",
+      },
     },
     data: {
       title: "À propos des données",
@@ -359,12 +459,24 @@ const fr: Translation = {
       title: "Proposer un sujet",
       body: "Vous avez un ancien sujet absent de la bibliothèque ? La version complète permettra de le soumettre pour validation. En attendant, utilisez « Signaler un problème » sur n'importe quel sujet pour indiquer une information manquante ou erronée.",
     },
-    facts: { title: "En bref", noAccount: "Sans inscription", free: "Entièrement gratuit", languages: "Arabe, français et anglais", mobile: "Optimisé pour mobile" },
+    facts: {
+      title: "En bref",
+      noAccount: "Sans inscription",
+      free: "Entièrement gratuit",
+      languages: "Arabe, français et anglais",
+      mobile: "Optimisé pour mobile",
+    },
   },
   admin: {
     badge: "Admin",
     viewSite: "Voir le site public",
-    signOut: "Se déconnecter",
+    signOut: {
+      title: "Se déconnecter",
+      signOutConfirm: "Voulez-vous vraiment vous déconnecter ?",
+      cancel: "Annuler",
+      signOut: "Se déconnecter",
+      description: "Êtes-vous sûr de vouloir vous déconnecter ?",
+    },
     prototype: {
       title: "Accès prototype",
       body: "Cet accès sert uniquement à la démonstration. En production : Supabase Auth, avec des droits appliqués par les politiques de sécurité de la base de données.",
@@ -388,7 +500,8 @@ const fr: Translation = {
       missing: "Saisissez votre e-mail et votre mot de passe.",
       invalid: "E-mail ou mot de passe incorrect.",
       demoTitle: "Identifiants de démonstration",
-      demoBody: "Prototype uniquement, sans réelle sécurité. Utilisez ces identifiants pour explorer le tableau de bord :",
+      demoBody:
+        "Prototype uniquement, sans réelle sécurité. Utilisez ces identifiants pour explorer le tableau de bord :",
       useDemo: "Remplir avec les identifiants de démo",
       back: "Retour à la bibliothèque",
     },
@@ -410,7 +523,8 @@ const fr: Translation = {
         title: "Statistiques de téléchargement",
         note: "Enregistrées localement dans ce navigateur pour le prototype. En production, elles proviennent d'une table d'événements de téléchargement.",
         emptyTitle: "Aucun téléchargement enregistré",
-        emptyBody: "Téléchargez un sujet depuis le site public : il sera comptabilisé ici.",
+        emptyBody:
+          "Téléchargez un sujet depuis le site public : il sera comptabilisé ici.",
         topDocuments: "Documents les plus téléchargés",
         bySpecialization: "Par spécialité",
       },
@@ -434,10 +548,26 @@ const fr: Translation = {
       title: "Documents",
       description: "Modifiez, publiez ou supprimez les fiches de sujets.",
       filterLabel: "Filtrer par statut",
-      filters: { all: "Tous", published: "Publiés", draft: "Brouillons", unavailable: "PDF manquant", "no-solution": "Sans corrigé" },
+      filters: {
+        all: "Tous",
+        published: "Publiés",
+        draft: "Brouillons",
+        unavailable: "PDF manquant",
+        "no-solution": "Sans corrigé",
+      },
       search: "Rechercher un document…",
-      empty: { title: "Aucun document trouvé", body: "Essayez un autre terme ou un autre filtre." },
-      columns: { document: "Document", university: "Université", year: "Année", solution: "Corrigé", status: "Statut", actions: "Actions" },
+      empty: {
+        title: "Aucun document trouvé",
+        body: "Essayez un autre terme ou un autre filtre.",
+      },
+      columns: {
+        document: "Document",
+        university: "Université",
+        year: "Année",
+        solution: "Corrigé",
+        status: "Statut",
+        actions: "Actions",
+      },
       updated: "modifié le {{date}}",
       togglePublish: "Publier {{title}}",
       edit: "Modifier {{title}}",
@@ -460,26 +590,37 @@ const fr: Translation = {
       drop: "Glissez-déposez un PDF ici",
       hint: "PDF uniquement, jusqu'à {{size}}",
       choose: "Choisir un fichier",
-      errors: { type: "Seuls les fichiers PDF sont acceptés.", size: "Ce fichier dépasse {{size}}.", empty: "Ce fichier est vide." },
+      errors: {
+        type: "Seuls les fichiers PDF sont acceptés.",
+        size: "Ce fichier dépasse {{size}}.",
+        empty: "Ce fichier est vide.",
+      },
     },
     form: {
       notFound: "Document introuvable",
       newTitle: "Déposer un sujet",
       editTitle: "Modifier le sujet",
-      description: "Les champs marqués « facultatif » peuvent rester vides. Tous les autres sont obligatoires.",
+      description:
+        "Les champs marqués « facultatif » peuvent rester vides. Tous les autres sont obligatoires.",
       errors: {
         title: "Saisissez le titre du sujet (8 caractères minimum).",
         required: "Choisissez : {{field}}.",
         paper: "Déposez le PDF du sujet.",
         uploading: "Attendez la fin des dépôts.",
-        duplicate: "Un sujet existe déjà pour ce module, cette université et cette année : « {{title}} ».",
+        duplicate:
+          "Un sujet existe déjà pour ce module, cette université et cette année : « {{title}} ».",
       },
       updated: "Modifications enregistrées",
       created: "Sujet déposé",
       saveFailed: "Enregistrement impossible. Veuillez réessayer.",
       errorSummary_one: "{{count}} problème à corriger",
       errorSummary_other: "{{count}} problèmes à corriger",
-      sections: { details: "Informations du document", classification: "Classement", files: "Fichiers", publication: "Statut de publication" },
+      sections: {
+        details: "Informations du document",
+        classification: "Classement",
+        files: "Fichiers",
+        publication: "Statut de publication",
+      },
       fields: {
         title: "Titre du sujet",
         language: "Langue du document",
@@ -492,24 +633,41 @@ const fr: Translation = {
         paper: "Sujet d'examen (PDF)",
         solution: "Corrigé (PDF)",
       },
-      hints: { title: "Reprenez le titre exactement comme sur le document original." },
-      placeholders: { title: "ex. Concours d'accès au doctorat 2024/2025 — Épreuve : …", description: "Session, durée, remarques pour les étudiants…" },
+      hints: {
+        title: "Reprenez le titre exactement comme sur le document original.",
+      },
+      placeholders: {
+        title: "ex. Concours d'accès au doctorat 2024/2025 — Épreuve : …",
+        description: "Session, durée, remarques pour les étudiants…",
+      },
       select: "Sélectionner…",
       selectFieldFirst: "Choisissez d'abord un domaine",
       selectSpecFirst: "Choisissez d'abord une spécialité",
-      catalogHint: "Une spécialité, un module, une université ou une année manque ? Ajoutez-le dans",
+      catalogHint:
+        "Une spécialité, un module, une université ou une année manque ? Ajoutez-le dans",
       solutionAttached: "Corrigé joint",
       removeSolution: "Retirer le corrigé",
-      storageNote: "En production, les fichiers sont envoyés directement vers le stockage objet (Cloudflare R2) via une URL signée ; seules les métadonnées sont enregistrées en base.",
-      statusHint: { draft: "Enregistré mais invisible pour les étudiants.", published: "Visible par tous immédiatement." },
+      storageNote:
+        "En production, les fichiers sont envoyés directement vers le stockage objet (Cloudflare R2) via une URL signée ; seules les métadonnées sont enregistrées en base.",
+      statusHint: {
+        draft: "Enregistré mais invisible pour les étudiants.",
+        published: "Visible par tous immédiatement.",
+      },
       waitingUploads: "Dépôts en cours…",
       save: "Enregistrer",
       create: "Déposer le sujet",
     },
     catalog: {
       title: "Catalogue",
-      description: "Gérez la hiérarchie parcourue par les étudiants : domaines, spécialités, modules, universités et années.",
-      tabs: { fields: "Domaines", specializations: "Spécialités", subjects: "Modules", universities: "Universités", years: "Années" },
+      description:
+        "Gérez la hiérarchie parcourue par les étudiants : domaines, spécialités, modules, universités et années.",
+      tabs: {
+        fields: "Domaines",
+        specializations: "Spécialités",
+        subjects: "Modules",
+        universities: "Universités",
+        years: "Années",
+      },
       hints: {
         fields: "Premier niveau de la hiérarchie, ex. Informatique.",
         specializations: "Rattachées à un domaine.",
@@ -520,15 +678,24 @@ const fr: Translation = {
       edit: "Modifier {{name}}",
       delete: "Supprimer {{name}}",
       blocked: {
-        field_one: "{{count}} spécialité est encore rattachée à ce domaine. Déplacez-la ou supprimez-la d'abord.",
-        field_other: "{{count}} spécialités sont encore rattachées à ce domaine. Déplacez-les ou supprimez-les d'abord.",
-        specialization_one: "{{count}} module est encore rattaché à cette spécialité. Déplacez-le ou supprimez-le d'abord.",
-        specialization_other: "{{count}} modules sont encore rattachés à cette spécialité. Déplacez-les ou supprimez-les d'abord.",
-        papers_one: "{{count}} sujet utilise encore cet élément. Réaffectez-le ou supprimez-le d'abord.",
-        papers_other: "{{count}} sujets utilisent encore cet élément. Réaffectez-les ou supprimez-les d'abord.",
+        field_one:
+          "{{count}} spécialité est encore rattachée à ce domaine. Déplacez-la ou supprimez-la d'abord.",
+        field_other:
+          "{{count}} spécialités sont encore rattachées à ce domaine. Déplacez-les ou supprimez-les d'abord.",
+        specialization_one:
+          "{{count}} module est encore rattaché à cette spécialité. Déplacez-le ou supprimez-le d'abord.",
+        specialization_other:
+          "{{count}} modules sont encore rattachés à cette spécialité. Déplacez-les ou supprimez-les d'abord.",
+        papers_one:
+          "{{count}} sujet utilise encore cet élément. Réaffectez-le ou supprimez-le d'abord.",
+        papers_other:
+          "{{count}} sujets utilisent encore cet élément. Réaffectez-les ou supprimez-les d'abord.",
       },
       deleted: "Supprimé",
-      deleteConfirm: { title: "Supprimer « {{name}} » ?", body: "Cette action est irréversible." },
+      deleteConfirm: {
+        title: "Supprimer « {{name}} » ?",
+        body: "Cette action est irréversible.",
+      },
       years: {
         label: "Année universitaire",
         placeholder: "Année de début, ex. 2025",
@@ -538,21 +705,44 @@ const fr: Translation = {
         exists: "Cette année universitaire existe déjà.",
         added: "{{year}} ajoutée",
       },
-      errors: { names: "Saisissez le nom en anglais, français et arabe.", parent: "Choisissez le rattachement.", shortName: "Saisissez au moins le sigle en français." },
+      errors: {
+        names: "Saisissez le nom en anglais, français et arabe.",
+        parent: "Choisissez le rattachement.",
+        shortName: "Saisissez au moins le sigle en français.",
+      },
       updated: "Modifications enregistrées",
       created: "Élément créé",
       addTitle: "Ajouter : {{kind}}",
       editTitle: "Modifier : {{kind}}",
-      singular: { fields: "domaine", specializations: "spécialité", subjects: "module", universities: "université" },
-      dialogHint: "Les noms sont affichés aux étudiants dans la langue choisie.",
-      fields: { name: "Nom", shortName: "Sigle", city: "Ville", icon: "Icône", aliases: "Synonymes de recherche", description: "Description" },
+      singular: {
+        fields: "domaine",
+        specializations: "spécialité",
+        subjects: "module",
+        universities: "université",
+      },
+      dialogHint:
+        "Les noms sont affichés aux étudiants dans la langue choisie.",
+      fields: {
+        name: "Nom",
+        shortName: "Sigle",
+        city: "Ville",
+        icon: "Icône",
+        aliases: "Synonymes de recherche",
+        description: "Description",
+      },
     },
     reports: {
       title: "Signalements",
-      description: "Problèmes signalés par les étudiants sur des sujets précis.",
+      description:
+        "Problèmes signalés par les étudiants sur des sujets précis.",
       filterLabel: "Filtrer les signalements",
       filters: { open: "Ouverts", resolved: "Résolus", all: "Tous" },
-      empty: { open: "Aucun signalement ouvert", resolved: "Aucun signalement résolu", all: "Aucun signalement", body: "Les signalements envoyés depuis le site public apparaissent ici." },
+      empty: {
+        open: "Aucun signalement ouvert",
+        resolved: "Aucun signalement résolu",
+        all: "Aucun signalement",
+        body: "Les signalements envoyés depuis le site public apparaissent ici.",
+      },
       status: { open: "Ouvert", resolved: "Résolu" },
       deletedExam: "Ce sujet n'existe plus",
       resolve: "Marquer comme résolu",
@@ -561,9 +751,12 @@ const fr: Translation = {
       resolvedToast: "Signalement résolu",
       reopenedToast: "Signalement rouvert",
       deletedToast: "Signalement supprimé",
-      deleteConfirm: { title: "Supprimer ce signalement ?", body: "Le signalement sera définitivement supprimé." },
+      deleteConfirm: {
+        title: "Supprimer ce signalement ?",
+        body: "Le signalement sera définitivement supprimé.",
+      },
     },
   },
-}
+};
 
-export default fr
+export default fr;

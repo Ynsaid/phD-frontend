@@ -362,7 +362,13 @@ const en = {
   admin: {
     badge: "Admin",
     viewSite: "View public site",
-    signOut: "Sign out",
+    signOut: {
+      title: "Sign out", 
+      signOutConfirm: "Are you sure you want to sign out?",
+      cancel: "Cancel",
+      signOut: "Sign out",
+      description: "Are you sure you want to sign out?"
+    },
     prototype: {
       title: "Prototype access",
       body: "This gate is for demonstration only. Production uses Supabase Auth with permissions enforced by database security policies.",
