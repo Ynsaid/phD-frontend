@@ -65,9 +65,9 @@ export default function SiteFooter() {
             {t('footer.contact')}
           </h2>
           <ul className="mt-3 grid gap-2.5">
-            <li><Link className={linkClass} href="https://www.facebook.com/">{t('nav.about')}</Link></li>
-            <li><Link className={linkClass} href="https://www.facebook.com/">{t('footer.dataNotice')}</Link></li>
-            <li><Link className={linkClass} href="https://www.facebook.com/">{t('footer.contribute')}</Link></li>
+            <li><a className={linkClass} href="https://t.me/univdz24">{t('nav.about')}</a></li>
+            <li><a className={linkClass} href="https://www.facebook.com/yyyns.aid/">{t('footer.dataNotice')}</a></li>
+            <li><a className={linkClass} href="https://api.whatsapp.com/send/?phone=213795065655&text&type=phone_number&app_absent=0">{t('footer.contribute')}</a></li>
           </ul>
         </nav>
       </Container>
