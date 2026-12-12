@@ -15,11 +15,12 @@ export default function SiteFooter() {
 
   return (
     <footer className="mt-20 border-t bg-muted/30">
-      <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+      <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr]">
         <div className="max-w-sm">
           <Logo />
           <p className="mt-4 text-sm text-muted-foreground text-pretty">{t('footer.tagline')}</p>
         </div>
+        {/* Explore, Specializations, Platform, Contact */}
         <nav aria-labelledby="footer-explore">
           <h2 id="footer-explore" className="text-sm font-semibold">
             {t('footer.explore')}
@@ -31,6 +32,7 @@ export default function SiteFooter() {
             <li><Link className={linkClass} to="/exams?sort=recent">{t('footer.recent')}</Link></li>
           </ul>
         </nav>
+        {/* Specializations */}
         <nav aria-labelledby="footer-specs">
           <h2 id="footer-specs" className="text-sm font-semibold">
             {t('nav.specializations')}
@@ -45,6 +47,7 @@ export default function SiteFooter() {
             ))}
           </ul>
         </nav>
+        {/* Platform, Contact */}
         <nav aria-labelledby="footer-platform">
           <h2 id="footer-platform" className="text-sm font-semibold">
             {t('footer.platform')}
@@ -53,7 +56,18 @@ export default function SiteFooter() {
             <li><Link className={linkClass} to="/about">{t('nav.about')}</Link></li>
             <li><Link className={linkClass} to="/about#data">{t('footer.dataNotice')}</Link></li>
             <li><Link className={linkClass} to="/about#contribute">{t('footer.contribute')}</Link></li>
-          
+          </ul>
+        </nav>
+
+        {/* Contact */  }
+        <nav aria-labelledby="footer-contact">
+          <h2 id="footer-contact" className="text-sm font-semibold">
+            {t('footer.contact')}
+          </h2>
+          <ul className="mt-3 grid gap-2.5">
+            <li><Link className={linkClass} href="https://www.facebook.com/">{t('nav.about')}</Link></li>
+            <li><Link className={linkClass} href="https://www.facebook.com/">{t('footer.dataNotice')}</Link></li>
+            <li><Link className={linkClass} href="https://www.facebook.com/">{t('footer.contribute')}</Link></li>
           </ul>
         </nav>
       </Container>
