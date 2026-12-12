@@ -15,6 +15,8 @@ import { useOpenReportCount } from '@/hooks/queries/useReports'
 import { useReportsCopy } from '@/admin/reports-copy'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useLang } from '@/hooks/useLocale'
+import CountUp from '@/components/common/CountUp'
+
 
 const labels = {
   en: {
@@ -118,7 +120,9 @@ export default function AdminOverviewPage() {
                   <p className="text-sm text-muted-foreground">{stat.label}</p>
                   <stat.icon className={`size-5 shrink-0 ${stat.color}`} aria-hidden />
                 </div>
-                <p className="mt-3 text-3xl font-semibold tabular-nums">{number.format(stat.value)}</p>
+                <p className="mt-3 text-3xl font-semibold tabular-nums">
+  <CountUp value={stat.value} format={number.format} />
+</p>
               </div>
             ))}
           </div>

@@ -83,7 +83,7 @@ export default function AdminLayout() {
           <RefreshCw />
           {t("common.retry")}
         </Button>
-        <Link to="/" className="block text-sm text-brand">
+        <Link to="/" className="block text-sm text-brand" >
           {t("admin.viewSite")}
         </Link>
       </main>
@@ -161,8 +161,9 @@ export default function AdminLayout() {
         <Link
           to="/"
           className="flex h-10 items-center gap-3 rounded-md px-3 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
+          rel="noopener noreferrer" target="_blank"
         >
-          <ExternalLink className="size-4" aria-hidden />
+          <ExternalLink className="size-4" aria-hidden  />
           {t("admin.viewSite")}
         </Link>
 
@@ -213,9 +214,11 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-dvh bg-muted/30 lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">
+      {/* Sidebar*/  }
       <aside className="sticky top-0 hidden h-dvh border-e bg-background lg:block">
         {sidebar}
       </aside>
+      
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-background/90 px-4 backdrop-blur-md sm:px-6">
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
