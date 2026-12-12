@@ -39,23 +39,7 @@ export default function AboutPage() {
               </ol>
             </section>
 
-            <section id="data" aria-labelledby="about-data" className="scroll-mt-24">
-              <h2 id="about-data" className="text-xl font-semibold ltr:tracking-tight">
-                {t('about.data.title')}
-              </h2>
-              <div className="mt-5 flex gap-3 rounded-xl border border-warning/25 bg-warning-soft/60 p-5">
-                <FlaskConical className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
-                <p className="text-sm text-foreground/90 text-pretty">{t('about.data.lead')}</p>
-              </div>
-              <ul className="mt-5 space-y-3">
-                {dataPoints.map((point) => (
-                  <li key={point} className="flex gap-3 text-sm text-muted-foreground">
-                    <span className="mt-2 size-1.5 shrink-0 rounded-full bg-muted-foreground/60" aria-hidden />
-                    <span className="text-pretty">{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+           
 
             <section id="privacy" aria-labelledby="about-privacy" className="scroll-mt-24">
               <h2 id="about-privacy" className="flex items-center gap-2 text-xl font-semibold ltr:tracking-tight">
@@ -64,14 +48,15 @@ export default function AboutPage() {
               </h2>
               <p className="mt-3 text-muted-foreground text-pretty">{t('about.privacy.body')}</p>
             </section>
-
-            <section id="contribute" aria-labelledby="about-contribute" className="scroll-mt-24">
+            
+            {/* contribute section  */}
+            {/* <section id="contribute" aria-labelledby="about-contribute" className="scroll-mt-24">
               <h2 id="about-contribute" className="flex items-center gap-2 text-xl font-semibold ltr:tracking-tight">
                 <Flag className="size-5 text-muted-foreground" aria-hidden />
                 {t('about.contribute.title')}
               </h2>
               <p className="mt-3 text-muted-foreground text-pretty">{t('about.contribute.body')}</p>
-            </section>
+            </section> */}
           </div>
 
           <aside className="lg:sticky lg:top-24 lg:self-start">
