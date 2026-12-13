@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useAdminAuth } from '@/admin/AdminAuth'
 import { documentError, useDocumentCopy } from '@/admin/documents-copy'
 import { useAdminDocument, useAdminDocumentMutation } from '@/hooks/queries/useAdminDocuments'
-import { catalogKeys, useSpecializations, useUniversities } from '@/hooks/queries/useCatalog'
+import { catalogKeys, useFields, useSpecializations, useUniversities } from '@/hooks/queries/useCatalog'
 import { catalogApi } from '@/api/catalog.api'
 import type { ApiAdminExam, CreateExamInput, DocumentLanguage } from '@/api/types'
 import AdminFileManager from '@/components/admin/AdminFileManager'
@@ -21,6 +21,40 @@ import { getLocalizedName } from '@/lib/localization'
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const languages: DocumentLanguage[] = ['ar', 'fr', 'en', 'mixed']
 const selectClass = 'h-10 w-full rounded-md border bg-background px-3 text-sm disabled:opacity-50'
+
+const fieldLabels = {
+  ar: {
+    field: 'المجال',
+    choose: 'اختر المجال أولًا',
+    chooseHint: 'اختر المجال لعرض التخصصات التابعة له.',
+    loading: 'جارٍ تحميل التخصصات…',
+    empty: 'لا توجد تخصصات في هذا المجال.',
+    search: 'ابحث في تخصصات المجال…',
+    noMatches: 'لا توجد نتائج مطابقة للبحث.',
+    legacy: 'تعذر تحديد مجال واحد لهذه المسودة. اختر المجال ثم أعد تحديد التخصصات والمادة قبل الحفظ.',
+  },
+  fr: {
+    field: 'Domaine',
+    choose: 'Choisir un domaine',
+    chooseHint: 'Choisissez un domaine pour afficher ses spécialités.',
+    loading: 'Chargement des spécialités…',
+    empty: 'Aucune spécialité dans ce domaine.',
+    search: 'Rechercher une spécialité…',
+    noMatches: 'Aucun résultat correspondant.',
+    legacy: 'Impossible de déterminer un domaine unique pour ce brouillon. Choisissez un domaine puis resélectionnez les spécialités et la matière avant de sauvegarder.',
+  },
+  en: {
+    field: 'Field',
+    choose: 'Choose a field',
+    chooseHint: 'Choose a field to view its specializations.',
+    loading: 'Loading specializations…',
+    empty: 'No specializations in this field.',
+    search: 'Search specializations…',
+    noMatches: 'No matching specializations.',
+    legacy: 'A single field could not be determined for this draft. Choose a field, then select specializations and a subject again before saving.',
+  },
+} as const
+
 
 export default function AdminDocumentFormPage() {
   const { examId } = useParams()
@@ -47,6 +81,7 @@ function DocumentForm({ exam }: { exam?: ApiAdminExam }) {
   const c = useDocumentCopy()
   const fileCopy = useFileCopy()
   const lang = useLang()
+  const fc = fieldLabels[lang]
   const { pending } = useAdminAuth()
   const navigate = useNavigate()
   const mutation = useAdminDocumentMutation()
@@ -60,12 +95,44 @@ function DocumentForm({ exam }: { exam?: ApiAdminExam }) {
   const [universityId, setUniversityId] = useState(exam?.universityId ?? '')
   const [subjectId, setSubjectId] = useState(exam?.subjectId ?? '')
   const [specIds, setSpecIds] = useState<string[]>(exam?.specializations.map(s => s.specializationId) ?? [])
+  // null means the initial field should be inferred when editing a draft.
+  const [fieldChoice, setFieldChoice] = useState<string | null>(null)
+  const [specSearch, setSpecSearch] = useState('')
   const [validation, setValidation] = useState('')
   const [fileBusy, setFileBusy] = useState(false)
 
-  const specializations = useSpecializations()
+  const fields = useFields()
   const universities = useUniversities()
-  const selected = (specializations.data ?? []).filter(s => specIds.includes(s.id))
+
+  // Existing admin-exam responses contain specialization IDs but not
+  // necessarily their field. Resolve the original field only when editing.
+  const originalSpecIds = exam?.specializations.map(s => s.specializationId) ?? []
+  const needsEditLookup = !!exam && fieldChoice === null && originalSpecIds.length > 0
+  const editCatalog = useSpecializations(undefined, needsEditLookup)
+  const originalSpecs = (editCatalog.data ?? []).filter(s => originalSpecIds.includes(s.id))
+  const originalFields = new Set(originalSpecs.map(s => s.field.slug))
+  const inferredField =
+    needsEditLookup &&
+    originalSpecs.length === originalSpecIds.length &&
+    originalFields.size === 1
+      ? (originalSpecs[0]?.field.slug ?? '')
+      : ''
+
+  const fieldSlug = fieldChoice ?? inferredField
+  const fieldValid = !!fieldSlug && !!fields.data?.some(f => f.slug === fieldSlug)
+  const lookupPending = needsEditLookup && editCatalog.isPending
+  const unresolvedDraft = needsEditLookup && editCatalog.isSuccess &&
+    (!inferredField || (!!fields.data && !fieldValid))
+
+  // Do not fetch all specializations when creating an exam.
+  const specializations = useSpecializations(fieldSlug || undefined, fieldValid)
+  const availableSpecs = fieldValid
+    ? (specializations.data ?? []).filter(s => s.field.slug === fieldSlug)
+    : []
+  const selected = availableSpecs.filter(s => specIds.includes(s.id))
+  const search = specSearch.trim().toLocaleLowerCase()
+  const visibleSpecs = availableSpecs.filter(s => !search ||
+    [s.name, s.nameAr, s.nameEn, s.slug].some(name => name?.toLocaleLowerCase().includes(search)))
 
   // A subject must be linked to every chosen specialization (many-to-many).
   const subjectQueries = useQueries({
@@ -76,8 +143,12 @@ function DocumentForm({ exam }: { exam?: ApiAdminExam }) {
       staleTime: 0,
     })),
   })
-  const catalogLoading = specializations.isPending || universities.isPending || subjectQueries.some(q => q.isPending)
-  const catalogError = specializations.isError || universities.isError || subjectQueries.some(q => q.isError)
+  const specsPending = fieldValid && specializations.isPending
+  const specsError = fieldValid && specializations.isError
+  const catalogLoading = fields.isPending || universities.isPending || lookupPending ||
+    specsPending || subjectQueries.some(q => q.isPending)
+  const catalogError = fields.isError || universities.isError ||
+    (needsEditLookup && editCatalog.isError) || specsError || subjectQueries.some(q => q.isError)
   const commonSubjects = selected.length && selected.length === specIds.length && !catalogLoading && !catalogError
     ? (subjectQueries[0]?.data ?? []).filter(subject =>
         subjectQueries.every(q => q.data?.some(item => item.id === subject.id)))
@@ -86,14 +157,27 @@ function DocumentForm({ exam }: { exam?: ApiAdminExam }) {
   const universityValid = universities.data?.some(u => u.id === universityId) ?? false
   const busy = mutation.isPending || !!pending || fileBusy
 
+  function changeField(nextField: string) {
+    if (nextField === fieldSlug) return
+    setFieldChoice(nextField)
+    setSpecIds([])
+    setSubjectId('')
+    setSpecSearch('')
+    setValidation('')
+  }
+
   function toggleSpecialization(id: string) {
+    if (!availableSpecs.some(spec => spec.id === id)) return
     setSpecIds(ids => ids.includes(id) ? ids.filter(x => x !== id) : ids.length < 10 ? [...ids,id] : ids)
     setValidation('')
   }
 
   function retryCatalog() {
     void Promise.all([
-      specializations.refetch(), universities.refetch(),
+      fields.refetch(),
+      universities.refetch(),
+      ...(needsEditLookup ? [editCatalog.refetch()] : []),
+      ...(fieldValid ? [specializations.refetch()] : []),
       ...subjectQueries.map(q => q.refetch()),
     ])
   }
@@ -106,7 +190,7 @@ function DocumentForm({ exam }: { exam?: ApiAdminExam }) {
     const academicYearStart = Number(year)
     if (title.trim().length < 3 || title.trim().length > 200 || description.trim().length > 2000 ||
         !Number.isInteger(academicYearStart) || academicYearStart < 1900 || academicYearStart > 2100 ||
-        selected.length !== specIds.length || specIds.length < 1 || specIds.length > 10 ||
+        !fieldValid || selected.length !== specIds.length || specIds.length < 1 || specIds.length > 10 ||
         !subjectValid || !universityValid || catalogLoading || catalogError) {
       setValidation(c.validation)
       return
@@ -161,31 +245,87 @@ function DocumentForm({ exam }: { exam?: ApiAdminExam }) {
           {universities.data?.map(u => <option key={u.id} value={u.id}>{getLocalizedName(u,lang)}</option>)}
         </select>
       </div>
-      <fieldset className="space-y-3" disabled={busy || specializations.isPending || specializations.isError}>
-        <legend className="text-sm font-medium">{c.specializations} ({specIds.length}/10)</legend>
-        <p className="text-xs text-muted-foreground">{c.specHint}</p>
-        <div className="grid max-h-64 gap-2 overflow-y-auto rounded-lg border p-3 sm:grid-cols-2">
-          {specializations.data?.map(spec => <label key={spec.id} className="flex items-start gap-2 rounded p-2 text-sm hover:bg-muted/30">
-            <input type="checkbox" className="mt-1" checked={specIds.includes(spec.id)} disabled={specIds.length >= 10 && !specIds.includes(spec.id)} onChange={() => toggleSpecialization(spec.id)} />
-            <span>{getLocalizedName(spec,lang)}<span className="block text-xs text-muted-foreground">{spec.field.name}</span></span>
-          </label>)}
-        </div>
-      </fieldset>
+      {/* Field: one selection. The server expects specialization IDs, not fieldId. */}
+      <div className="grid gap-2">
+        <Label htmlFor="exam-field">{fc.field}</Label>
+        <select
+          id="exam-field"
+          className={selectClass}
+          value={fieldValid ? fieldSlug : ''}
+          onChange={e => changeField(e.target.value)}
+          required
+          disabled={busy || fields.isPending || fields.isError || lookupPending}
+        >
+          <option value="">{fc.choose}</option>
+          {fields.data?.map(field => (
+            <option key={field.id} value={field.slug}>
+              {getLocalizedName(field, lang)}
+            </option>
+          ))}
+        </select>
+        {unresolvedDraft && (
+          <p role="alert" className="text-xs text-amber-600 dark:text-amber-400">{fc.legacy}</p>
+        )}
+      </div>
+
+      {/* Specializations: 1–10, from the chosen field only. */}
+      {!fieldValid ? (
+        <p className="text-sm text-muted-foreground">{fc.chooseHint}</p>
+      ) : (
+        <fieldset className="space-y-3" disabled={busy || specsPending || specsError}>
+          <legend className="text-sm font-medium">{c.specializations} ({specIds.length}/10)</legend>
+          <p className="text-xs text-muted-foreground">{c.specHint}</p>
+          {specsPending ? (
+            <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+              <LoaderCircle className="size-4 animate-spin" />{fc.loading}
+            </p>
+          ) : !specsError && !availableSpecs.length ? (
+            <p className="rounded-lg border p-3 text-sm text-muted-foreground">{fc.empty}</p>
+          ) : !specsError ? (
+            <>
+              <Input
+                type="search"
+                value={specSearch}
+                onChange={e => setSpecSearch(e.target.value)}
+                placeholder={fc.search}
+                aria-label={fc.search}
+              />
+              <div className="grid max-h-64 gap-2 overflow-y-auto rounded-lg border p-3 sm:grid-cols-2">
+                {visibleSpecs.map(spec => (
+                  <label key={spec.id} className="flex items-start gap-2 rounded p-2 text-sm hover:bg-muted/30">
+                    <input
+                      type="checkbox"
+                      className="mt-1"
+                      checked={specIds.includes(spec.id)}
+                      disabled={specIds.length >= 10 && !specIds.includes(spec.id)}
+                      onChange={() => toggleSpecialization(spec.id)}
+                    />
+                    <span>{getLocalizedName(spec, lang)}</span>
+                  </label>
+                ))}
+                {!visibleSpecs.length && (
+                  <p className="p-2 text-sm text-muted-foreground sm:col-span-2">{fc.noMatches}</p>
+                )}
+              </div>
+            </>
+          ) : null}
+        </fieldset>
+      )}
       <div className="grid gap-2">
         <Label htmlFor="exam-subject">{c.subject}</Label>
-        <select id="exam-subject" className={selectClass} value={subjectValid ? subjectId : ''} onChange={e => setSubjectId(e.target.value)} required disabled={busy || catalogLoading || catalogError || !commonSubjects.length}>
+        <select id="exam-subject" className={selectClass} value={subjectValid ? subjectId : ''} onChange={e => setSubjectId(e.target.value)} required disabled={busy || !fieldValid || catalogLoading || catalogError || !commonSubjects.length}>
           <option value="">{c.choose}</option>
           {commonSubjects.map(subject => <option key={subject.id} value={subject.id}>{getLocalizedName(subject,lang)}</option>)}
         </select>
-        {!specIds.length ? <p className="text-xs text-muted-foreground">{c.selectSpec}</p> :
+        {!fieldValid ? <p className="text-xs text-muted-foreground">{fc.chooseHint}</p> : !specIds.length ? <p className="text-xs text-muted-foreground">{c.selectSpec}</p> :
           !catalogLoading && !catalogError && !commonSubjects.length ? <p className="text-xs text-muted-foreground">{c.noCommon}</p> : null}
       </div>
-      {catalogError || (!catalogLoading && (!specializations.data?.length || !universities.data?.length)) ? <div role="alert" className="space-y-2 rounded-lg border p-3"><p className="text-sm">{c.noCatalog}</p><Button type="button" variant="outline" onClick={retryCatalog}>{c.refresh}</Button></div> : null}
-      {catalogLoading && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin" />{c.subject}</p>}
+      {catalogError || (!catalogLoading && (!fields.data?.length || !universities.data?.length)) ? <div role="alert" className="space-y-2 rounded-lg border p-3"><p className="text-sm">{c.noCatalog}</p><Button type="button" variant="outline" onClick={retryCatalog}>{c.refresh}</Button></div> : null}
+      {catalogLoading && !specsPending && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin" />{c.subject}</p>}
       {validation && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{validation}</p>}
       {mutation.isError && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{documentError(mutation.error,c)}</p>}
       <div className="flex flex-wrap gap-2 border-t pt-4">
-        <Button type="submit" disabled={busy || catalogLoading || catalogError || !subjectValid || !universityValid}>
+        <Button type="submit" disabled={busy || !fieldValid || catalogLoading || catalogError || !subjectValid || !universityValid}>
           {mutation.isPending && <LoaderCircle className="animate-spin" />}{c.save}
         </Button>
         {!busy && <Button variant="outline" asChild><Link to="/admin/documents">{c.back}</Link></Button>}
