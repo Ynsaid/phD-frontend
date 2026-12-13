@@ -28,7 +28,7 @@ export function ApiExamList({
   const { t } = useTranslation()
 
   return (
-    <ul className="mt-5 grid gap-3">
+    <ul className="mt-5 grid gap-3  md:grid-cols-2 xl:grid-cols-3 ">
       {exams.map((exam) => (
         <li key={exam.id}>
           <Link
