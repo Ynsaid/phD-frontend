@@ -3,6 +3,7 @@ import {
   type FormEvent, type ReactNode,
 } from 'react'
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Dialog } from 'radix-ui'
 import { ChevronDown, Layers, LoaderCircle, Plus, RefreshCw, X } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -349,6 +350,7 @@ export default function AdminCatalogPage() {
   const [stale, setStale] = useState(false)
   const [partial, setPartial] = useState<LinkReport | null>(null)
   const [progress, setProgress] = useState('')
+  const [pendingDelete, setPendingDelete] = useState<CatalogItem | null>(null)
   const lock = useRef(false)
   const editorRef = useRef<HTMLDivElement>(null)
 
@@ -438,6 +440,14 @@ export default function AdminCatalogPage() {
     openEditor(null)
   }
 
+  async function deleteRow(row: CatalogItem) {
+    await perform(async () => {
+      const result = await adminCatalogApi.remove(kind, row.id)
+      if (!result.deleted || result.id !== row.id) throw new Error(c.changed)
+    })
+    setPendingDelete(null)
+  }
+
   function renderRow(row: CatalogItem) {
     const spec = kind === 'specializations'
     return (
@@ -463,13 +473,10 @@ export default function AdminCatalogPage() {
           )}
           <Button type="button" size="sm" variant="outline" disabled={disabled}
             onClick={() => openEditor({ type: 'form', item: row })}>{c.edit}</Button>
-          <Button type="button" size="sm" variant="destructive" disabled={disabled} onClick={() => {
-            if (!window.confirm([c.confirmDelete, row.name, c.references].join('\n'))) return
-            void perform(async () => {
-              const result = await adminCatalogApi.remove(kind, row.id)
-              if (!result.deleted || result.id !== row.id) throw new Error(c.changed)
-            })
-          }}>{c.remove}</Button>
+          <Button type="button" size="sm" variant="destructive" disabled={disabled}
+            onClick={() => { setError(''); setMessage(''); setPendingDelete(row) }}>
+            {c.remove}
+          </Button>
         </div>
       </div>
     )
@@ -563,7 +570,70 @@ export default function AdminCatalogPage() {
           )}
         </div>
       )}
+
+      <ConfirmDialog
+        open={!!pendingDelete}
+        title={c.remove}
+        description={pendingDelete
+          ? [c.confirmDelete, pendingDelete.name, c.references].filter(Boolean).join('\n')
+          : ''}
+        confirmLabel={c.remove}
+        cancelLabel={c.cancel}
+        destructive
+        busy={busy}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => { if (pendingDelete) void deleteRow(pendingDelete) }}
+      />
     </section>
+  )
+}
+
+interface ConfirmDialogProps {
+  open: boolean
+  title: string
+  description: string
+  confirmLabel: string
+  cancelLabel: string
+  destructive?: boolean
+  busy?: boolean
+  onConfirm: () => void
+  onCancel: () => void
+}
+
+function ConfirmDialog({
+  open, title, description, confirmLabel, cancelLabel,
+  destructive, busy, onConfirm, onCancel,
+}: ConfirmDialogProps) {
+  return (
+    <Dialog.Root open={open} onOpenChange={(next) => { if (!next && !busy) onCancel() }}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm" />
+        <Dialog.Content
+          className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border bg-card p-5 shadow-lg focus:outline-none"
+          onOpenAutoFocus={(e) => e.preventDefault()}
+        >
+          <Dialog.Title className="text-lg font-semibold">{title}</Dialog.Title>
+          <Dialog.Description className="mt-2 whitespace-pre-line break-words text-sm text-muted-foreground">
+            {description}
+          </Dialog.Description>
+
+          <div className="mt-6 flex flex-wrap justify-end gap-2">
+            <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>
+              {cancelLabel}
+            </Button>
+            <Button
+              type="button"
+              variant={destructive ? 'destructive' : 'default'}
+              disabled={busy}
+              onClick={onConfirm}
+            >
+              {busy && <LoaderCircle className="animate-spin" />}
+              {confirmLabel}
+            </Button>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   )
 }
 
@@ -719,6 +789,7 @@ function RelationSelection({ initial, subjects, c, disabled, onSave }: RelationP
   const [original] = useState(initial)
   const [ids, setIds] = useState(initial)
   const [search, setSearch] = useState('')
+  const [confirmOpen, setConfirmOpen] = useState(false)
   const conflict = !sameIds(initial, original)
   const missing = ids.some(id => !subjects.some(row => row.id === id))
   const filtered = subjects.filter(row => matches(row, search))
@@ -742,7 +813,18 @@ function RelationSelection({ initial, subjects, c, disabled, onSave }: RelationP
       </fieldset>
       {(conflict || missing) && <p role="alert" className="text-sm text-destructive">{c.changed}</p>}
       <Button type="button" disabled={disabled || conflict || missing || ids.length > SUBJECT_LIMIT || sameIds(ids, original)}
-        onClick={() => { if (window.confirm(c.confirmLinks)) onSave(ids, original) }}>{c.save}</Button>
+        onClick={() => setConfirmOpen(true)}>{c.save}</Button>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title={c.save}
+        description={c.confirmLinks}
+        confirmLabel={c.save}
+        cancelLabel={c.cancel}
+        busy={disabled}
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={() => { setConfirmOpen(false); onSave(ids, original) }}
+      />
     </div>
   )
 }
