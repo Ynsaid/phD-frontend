@@ -359,6 +359,10 @@ const en = {
     },
     facts: { title: "At a glance", noAccount: "No account needed", free: "Free to use", languages: "Arabic, French and English", mobile: "Works great on mobile" },
   },
+  confirmDialog: {
+    confirm: "confirm",
+    cancel: "cancel",
+  },
   admin: {
     badge: "Admin",
     viewSite: "View public site",

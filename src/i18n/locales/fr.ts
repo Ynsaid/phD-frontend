@@ -467,6 +467,10 @@ const fr: Translation = {
       mobile: "Optimisé pour mobile",
     },
   },
+  confirmDialog: {
+    confirm: "Confirmer",
+    cancel: "Annuler",
+  },
   admin: {
     badge: "Admin",
     viewSite: "Voir le site public",

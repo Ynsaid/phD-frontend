@@ -59,6 +59,10 @@ const ar = {
     },
     hints: { navigate: "للتنقل", open: "للفتح", languages: "البحث بالعربية · الفرنسية · الإنجليزية" },
   },
+  confirmDialog: {
+    confirm: "تأكيد",
+    cancel: "إلغاء",
+  },
   language: { change: "اللغة: {{language}}. تغيير اللغة", label: "اللغة" },
   theme: { toLight: "التبديل إلى الوضع الفاتح", toDark: "التبديل إلى الوضع الداكن", label: "المظهر", light: "فاتح", dark: "داكن" },
   common: {

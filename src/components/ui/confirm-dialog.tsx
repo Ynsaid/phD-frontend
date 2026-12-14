@@ -1,7 +1,7 @@
 import { Dialog } from 'radix-ui'
 import { LoaderCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-
+import { useTranslation } from 'react-i18next'
 interface ConfirmDialogProps {
   open: boolean
   title: string
@@ -14,17 +14,21 @@ interface ConfirmDialogProps {
   onCancel: () => void
 }
 
+
 export function ConfirmDialog({
   open,
   title,
   description,
   confirmLabel,
-  cancelLabel = 'إلغاء',
+  cancelLabel,
   destructive,
   busy,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+
+  const { t } = useTranslation()
+    const cancelText = cancelLabel ?? t('confirmDialog.cancel')
   return (
     <Dialog.Root open={open} onOpenChange={(next) => { if (!next && !busy) onCancel() }}>
       <Dialog.Portal>
@@ -43,7 +47,7 @@ export function ConfirmDialog({
 
           <div className="mt-6 flex flex-wrap justify-end gap-2">
             <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>
-              {cancelLabel}
+              {cancelText}
             </Button>
 
             <Button

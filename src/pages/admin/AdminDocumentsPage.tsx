@@ -241,6 +241,7 @@ export default function AdminDocumentsPage() {
         title={confirm ? c[confirm.action] : ''}
         description={confirm ? confirmText(confirm) : undefined}
         confirmLabel={confirm ? c[confirm.action] : ''}
+        
         destructive={confirm?.action === 'delete'}
         busy={mutation.isPending}
         onCancel={() => setConfirm(null)}
