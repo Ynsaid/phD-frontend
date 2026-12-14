@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next'
 import SiteHeader from './SiteHeader'
 import SiteFooter from './SiteFooter'
 import OfflineBanner from './OfflineBanner'
-
+import { useTrackSiteVisit } from '@/hooks/useTrackSiteVisit'
 export default function PublicLayout() {
   const { t } = useTranslation()
+  useTrackSiteVisit()
   return (
     <div className="flex min-h-dvh flex-col">
       <a
