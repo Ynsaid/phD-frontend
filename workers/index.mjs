@@ -1,0 +1,102 @@
+const PUBLIC_ORIGIN = 'https://phd-archive-staging.younesaidjan6.workers.dev';
+const API_ORIGIN = 'https://phd-archive-staging-api.onrender.com';
+
+const METHODS = new Set(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']);
+const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+const REQUEST_HEADERS = [
+  'accept',
+  'content-type',
+  'cookie',
+  'origin',
+  'referer',
+  'sec-fetch-site',
+  'sec-fetch-mode',
+  'sec-fetch-dest',
+];
+
+function jsonError(status, message) {
+  return Response.json(
+    { statusCode: status, message },
+    {
+      status,
+      headers: {
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    },
+  );
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (url.pathname !== '/api' && !url.pathname.startsWith('/api/')) {
+      return env.ASSETS.fetch(request);
+    }
+
+    if (url.pathname !== '/api/v1' && !url.pathname.startsWith('/api/v1/')) {
+      return jsonError(404, 'API route not found');
+    }
+
+    if (url.origin !== PUBLIC_ORIGIN) {
+      return jsonError(403, 'Unknown origin');
+    }
+
+    if (!METHODS.has(request.method)) {
+      return jsonError(405, 'Method not allowed');
+    }
+
+    const origin = request.headers.get('origin');
+    if ((origin !== null && origin !== PUBLIC_ORIGIN) ||
+        (!READ_METHODS.has(request.method) && origin !== PUBLIC_ORIGIN)) {
+      return jsonError(403, 'Invalid request origin');
+    }
+
+    const upstream = new URL(API_ORIGIN);
+    upstream.pathname = url.pathname;
+    upstream.search = url.search;
+
+    const headers = new Headers();
+    for (const name of REQUEST_HEADERS) {
+      const value = request.headers.get(name);
+      if (value !== null) headers.set(name, value);
+    }
+
+    try {
+      const response = await fetch(upstream, {
+        method: request.method,
+        headers,
+        body: request.method === 'GET' || request.method === 'HEAD'
+          ? undefined
+          : request.body,
+        redirect: 'manual',
+        cache: 'no-store',
+      });
+
+      if (response.status >= 300 && response.status < 400) {
+        return jsonError(502, 'Unexpected API redirect');
+      }
+
+      const type = response.headers.get('content-type') ?? '';
+      if (
+        request.method !== 'HEAD' &&
+        response.status !== 204 &&
+        !type.toLowerCase().includes('application/json')
+      ) {
+        return jsonError(503, 'API temporarily unavailable');
+      }
+
+      // Keep Set-Cookie and the backend's other response headers intact.
+      const responseHeaders = new Headers(response.headers);
+      responseHeaders.set('Cache-Control', 'no-store');
+      return new Response(response.body, {
+        status: response.status,
+        headers: responseHeaders,
+      });
+    } catch {
+      // Do not expose internal transport errors or retry mutations.
+      return jsonError(503, 'API temporarily unavailable');
+    }
+  },
+};
