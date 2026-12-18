@@ -116,7 +116,7 @@ const en = {
   },
   home: {
     eyebrow: "Free · No account needed",
-    title: "Your PhD Preparation Starts Here.",
+    title: "Your PhD Preparation Starts Here",
     subtitle: "Explore previous PhD entrance exams, discover subjects, and prepare confidently for your next academic challenge.",
     ctaBrowse: "Browse Exam Papers",
     ctaSpecializations: "Explore Specializations",

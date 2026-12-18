@@ -143,7 +143,7 @@ const fr: Translation = {
   },
   home: {
     eyebrow: "Gratuit · Sans inscription",
-    title: "Votre préparation au doctorat commence ici.",
+    title: "Votre préparation au doctorat commence ici",
     subtitle:
       "Explorez les anciens sujets du concours de doctorat, découvrez les modules et préparez-vous sereinement à votre prochain défi académique.",
     ctaBrowse: "Parcourir les sujets",
