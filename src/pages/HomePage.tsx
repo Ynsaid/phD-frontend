@@ -58,22 +58,34 @@ function HeroSlider() {
 
   return (
     <>
-      <div aria-hidden className="absolute inset-0 -z-20">
-        {HERO_IMAGES.map((src, i) => (
-          <img
-            key={src}
-            src={src}
-            alt=""
-            loading={i === 0 ? "eager" : "lazy"}
-            className={`absolute inset-0 size-full object-cover transition-opacity duration-[1500ms] ease-in-out ${i === active ? "opacity-50" : "opacity-0"}`}
-          />
-        ))}
-      </div>
+      <div className="absolute inset-x-0 bottom-3 z-10 flex justify-center">
+  {HERO_IMAGES.map((_, i) => (
+    <button
+      key={i}
+      type="button"
+      aria-label={`Slide ${i + 1}`}
+      aria-current={i === active}
+      onClick={() => setActive(i)}
+      className="group flex h-6 min-w-6 items-center justify-center"
+    >
+      <span
+        aria-hidden
+        className={`h-1.5 rounded-full transition-all duration-300 ${
+          i === active
+            ? "w-6 bg-foreground/70"
+            : "w-1.5 bg-foreground/30 group-hover:bg-foreground/50"
+        }`}
+      />
+    </button>
+  ))}
+</div>
+
       {/* Soft fade so text stays readable and the hero blends into the page */}
       <div
         aria-hidden
         className="absolute inset-0 -z-10 bg-gradient-to-b from-background/50 via-background/30 to-background"
       />
+
       <div className="absolute inset-x-0 bottom-5 z-10 flex justify-center gap-2">
         {HERO_IMAGES.map((_, i) => (
           <button
