@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import worker from './index.mjs';
 
 const origin = 'https://phd-archive-staging.younesaidjan6.workers.dev';
-const target = 'https://phd-archive-staging-api.onrender.com';
+const target =
+  'https://p01--phd-archive-staging--9h6nymp96xgw.code.run';
 
 test('public JSON API uses fixed origin and keeps SPA separate', async (t) => {
   const env = { ASSETS: { fetch: async () => new Response('SPA') } };
