@@ -64,6 +64,18 @@ export default {
       if (value !== null) headers.set(name, value);
     }
 
+    // The credential is a Worker secret, not a Vite/browser variable.
+    // Always construct these headers here; never copy them from the caller.
+    const proxySecret = env.PROXY_SHARED_SECRET;
+    const clientIp = request.headers.get('CF-Connecting-IP');
+    if (typeof proxySecret !== 'string' || !/^[a-f0-9]{64}$/.test(proxySecret) ||
+        !clientIp) {
+      return jsonError(503, 'API temporarily unavailable');
+    }
+
+    headers.set('x-phd-proxy-secret', proxySecret);
+    headers.set('x-phd-client-ip', clientIp);
+
     try {
       const response = await fetch(upstream, {
         method: request.method,
@@ -91,6 +103,8 @@ export default {
       // Keep Set-Cookie and the backend's other response headers intact.
       const responseHeaders = new Headers(response.headers);
       responseHeaders.set('Cache-Control', 'no-store');
+      responseHeaders.delete('x-phd-proxy-secret');
+      responseHeaders.delete('x-phd-client-ip');
       return new Response(response.body, {
         status: response.status,
         headers: responseHeaders,
