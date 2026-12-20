@@ -1,3 +1,5 @@
+import { addSocialMetadata, socialAssetRequest } from './social-metadata.mjs';
+
 import { sitemapResponse } from './sitemap.mjs';
 
 const PUBLIC_ORIGIN = 'https://phdalgeria.space';
@@ -40,8 +42,10 @@ export default {
     }
 
     if (!isSitemap && url.pathname !== '/api' && !url.pathname.startsWith('/api/')) {
-      const assetResponse = await env.ASSETS.fetch(request);
-      if (!/^\/admin(?:\/|$)/i.test(url.pathname)) return assetResponse;
+      const assetResponse = await env.ASSETS.fetch(socialAssetRequest(request));
+      if (!/^\/admin(?:\/|$)/i.test(url.pathname)) {
+        return addSocialMetadata(request, assetResponse, env, API_ORIGIN);
+      }
       const headers = new Headers(assetResponse.headers);
       headers.set('X-Robots-Tag', 'noindex, follow');
       return new Response(assetResponse.body, {
