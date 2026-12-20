@@ -1,3 +1,4 @@
+import { useNoIndex } from '@/hooks/useNoIndex'
 import { FileQuestion, Search } from 'lucide-react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -8,6 +9,8 @@ import { useSearchDialog } from '@/components/search/SearchDialogProvider'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 export function NotFoundContent({ title, body }: { title?: string; body?: string }) {
+  useNoIndex(true)
+
   const { t } = useTranslation()
   const { openSearch } = useSearchDialog()
   return (

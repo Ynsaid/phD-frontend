@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { SearchDialogProvider } from '@/components/search/SearchDialogProvider'
 import RouteCanonical from './RouteCanonical'
+import RouteIndexing from './RouteIndexing'
 
 /** Announces the new page title to screen readers after client-side navigation. */
 function RouteAnnouncer() {
@@ -22,6 +23,7 @@ export default function RootLayout() {
   return (
     <SearchDialogProvider>
       <RouteCanonical />
+      <RouteIndexing />
       <ScrollRestoration />
       <RouteAnnouncer />
       <Outlet />

@@ -48,3 +48,4 @@ test('unavailable upstream is returned as JSON 503', async (t) => {
   assert.equal(result.status,503);
   assert.equal((await result.json()).statusCode,503);
 });
+

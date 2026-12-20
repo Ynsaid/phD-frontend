@@ -22,6 +22,7 @@ function jsonError(status, message) {
       status,
       headers: {
         'Cache-Control': 'no-store',
+        'X-Robots-Tag': 'noindex',
         'X-Content-Type-Options': 'nosniff',
       },
     },
@@ -33,7 +34,15 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname !== '/api' && !url.pathname.startsWith('/api/')) {
-      return env.ASSETS.fetch(request);
+      const assetResponse = await env.ASSETS.fetch(request);
+      if (!/^\/admin(?:\/|$)/i.test(url.pathname)) return assetResponse;
+      const headers = new Headers(assetResponse.headers);
+      headers.set('X-Robots-Tag', 'noindex, follow');
+      return new Response(assetResponse.body, {
+        status: assetResponse.status,
+        statusText: assetResponse.statusText,
+        headers,
+      });
     }
 
     if (url.pathname !== '/api/v1' && !url.pathname.startsWith('/api/v1/')) {
@@ -103,6 +112,7 @@ export default {
       // Keep Set-Cookie and the backend's other response headers intact.
       const responseHeaders = new Headers(response.headers);
       responseHeaders.set('Cache-Control', 'no-store');
+      responseHeaders.set('X-Robots-Tag', 'noindex');
       responseHeaders.delete('x-phd-proxy-secret');
       responseHeaders.delete('x-phd-client-ip');
       return new Response(response.body, {
