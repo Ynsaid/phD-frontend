@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { SearchDialogProvider } from '@/components/search/SearchDialogProvider'
-import { ExamActionsProvider } from '@/components/exams/ExamActionsProvider'
 
 /** Announces the new page title to screen readers after client-side navigation. */
 function RouteAnnouncer() {
@@ -21,11 +20,9 @@ function RouteAnnouncer() {
 export default function RootLayout() {
   return (
     <SearchDialogProvider>
-      <ExamActionsProvider>
-        <ScrollRestoration />
-        <RouteAnnouncer />
-        <Outlet />
-      </ExamActionsProvider>
+      <ScrollRestoration />
+      <RouteAnnouncer />
+      <Outlet />
     </SearchDialogProvider>
   )
 }
