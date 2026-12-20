@@ -35,7 +35,6 @@ const HERO_IMAGES = [
   "/hero/img2.jpg",
   "/hero/img3.jpg",
   "/hero/img4.jpg",
-  "/hero/img1.jpg",
 ];
 
 type AppLang = ReturnType<typeof useLang>;
@@ -43,31 +42,75 @@ const SLIDE_INTERVAL = 5000;
 
 function HeroSlider() {
   const [active, setActive] = useState(0);
+  const [requested, setRequested] = useState(0);
+  const [loaded, setLoaded] = useState<number[]>([]);
+  const [failed, setFailed] = useState<number[]>([]);
 
+  // Keep the previous image visible until the requested image has loaded.
   useEffect(() => {
-    const reduce = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (reduce) return;
-    const id = setInterval(
-      () => setActive((i) => (i + 1) % HERO_IMAGES.length),
-      SLIDE_INTERVAL,
-    );
-    return () => clearInterval(id);
-  }, []);
+    if (failed.includes(requested)) {
+      setRequested(active);
+    } else if (loaded.includes(requested)) {
+      setActive(requested);
+    }
+  }, [requested, loaded, failed, active]);
+
+  // Request only one additional image after each slide interval.
+  useEffect(() => {
+    if (requested !== active) return;
+    if (!loaded.includes(active) && !failed.includes(active)) return;
+
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const next = Array.from(
+      { length: HERO_IMAGES.length - 1 },
+      (_, offset) => (active + offset + 1) % HERO_IMAGES.length,
+    ).find((index) => !failed.includes(index));
+    if (next === undefined) return;
+
+    let id: number | undefined;
+    function schedule() {
+      if (id !== undefined) window.clearTimeout(id);
+      if (!motion.matches) {
+        id = window.setTimeout(() => {
+          if (!motion.matches) setRequested(next!);
+        }, SLIDE_INTERVAL);
+      }
+    }
+
+    schedule();
+    motion.addEventListener("change", schedule);
+    return () => {
+      if (id !== undefined) window.clearTimeout(id);
+      motion.removeEventListener("change", schedule);
+    };
+  }, [active, requested, loaded, failed]);
 
   return (
     <>
       <div aria-hidden className="absolute inset-0 -z-20">
-        {HERO_IMAGES.map((src, i) => (
-          <img
-            key={src}
-            src={src}
-            alt=""
-            loading={i === 0 ? "eager" : "lazy"}
-            className={`absolute inset-0 size-full object-cover transition-opacity duration-[1500ms] ease-in-out ${i === active ? "opacity-50" : "opacity-0"}`}
-          />
-        ))}
+        {HERO_IMAGES.map((src, i) => {
+          if (failed.includes(i)) return null;
+          if (i !== active && i !== requested && !loaded.includes(i)) {
+            return null;
+          }
+          return (
+            <img
+              key={src}
+              src={src}
+              alt=""
+              loading="eager"
+              fetchPriority={i === 0 ? "high" : "auto"}
+              decoding="async"
+              onLoad={() =>
+                setLoaded((prev) => prev.includes(i) ? prev : [...prev, i])
+              }
+              onError={() =>
+                setFailed((prev) => prev.includes(i) ? prev : [...prev, i])
+              }
+              className={`absolute inset-0 size-full object-cover transition-opacity duration-[1500ms] ease-in-out motion-reduce:transition-none ${i === active ? "opacity-50" : "opacity-0"}`}
+            />
+          );
+        })}
       </div>
 
       {/* Soft fade so text stays readable and the hero blends into the page */}
@@ -75,7 +118,7 @@ function HeroSlider() {
         aria-hidden
         className="absolute inset-0 -z-10 bg-gradient-to-b from-background/50 via-background/30 to-background"
       />
-      
+
       <div className="absolute inset-x-0 bottom-5 z-10 flex justify-center gap-2">
         {HERO_IMAGES.map((_, i) => (
           <button
@@ -83,8 +126,9 @@ function HeroSlider() {
             type="button"
             aria-label={`Slide ${i + 1}`}
             aria-current={i === active}
-            onClick={() => setActive(i)}
-            className={`h-1.5 rounded-full transition-all duration-300 ${i === active ? "w-6 bg-foreground/70" : "w-1.5 bg-foreground/30 hover:bg-foreground/50"}`}
+            disabled={failed.includes(i)}
+            onClick={() => setRequested(i)}
+            className={`h-1.5 rounded-full transition-all duration-300 disabled:opacity-30 motion-reduce:transition-none ${i === active ? "w-6 bg-foreground/70" : "w-1.5 bg-foreground/30 hover:bg-foreground/50"}`}
           />
         ))}
       </div>
