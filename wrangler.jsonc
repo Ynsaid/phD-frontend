@@ -6,22 +6,26 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": [
-      "/api",
-      "/api/*"
-    ]
+    "run_worker_first": ["/api", "/api/*"],
   },
   "observability": {
-  "enabled": true,
-  "redact_query_string": true,
-  "logs": {
     "enabled": true,
-    "invocation_logs": true,
-    "head_sampling_rate": 1,
-    "persist": true
+    "redact_query_string": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "head_sampling_rate": 1,
+      "persist": true,
+    },
+    "traces": {
+      "enabled": false,
+    },
+    "workers_dev": true,
+    "routes": [
+      {
+        "pattern": "phdalgeria.space",
+        "custom_domain": true,
+      },
+    ],
   },
-  "traces": {
-    "enabled": false
-  }
-}
 }

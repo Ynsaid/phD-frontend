@@ -1,4 +1,4 @@
-const PUBLIC_ORIGIN = 'https://phd-archive-staging.younesaidjan6.workers.dev';
+const PUBLIC_ORIGIN = 'https://phdalgeria.space';
 const API_ORIGIN =
   'https://p01--phd-archive-staging--9h6nymp96xgw.code.run';
 
