@@ -1,3 +1,4 @@
+import { useBreadcrumbStructuredData } from '@/hooks/useStructuredData'
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -9,6 +10,8 @@ export interface Crumb {
 }
 
 export default function Breadcrumbs({ items, className }: { items: Crumb[]; className?: string }) {
+  useBreadcrumbStructuredData(items)
+
   const { t } = useTranslation()
   return (
     <nav aria-label={t('a11y.breadcrumb')} className={className}>

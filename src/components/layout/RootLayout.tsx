@@ -1,3 +1,4 @@
+import { WebsiteStructuredData } from '@/components/seo/StructuredData'
 import { useEffect, useState } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { SearchDialogProvider } from '@/components/search/SearchDialogProvider'
@@ -24,6 +25,7 @@ export default function RootLayout() {
     <SearchDialogProvider>
       <RouteCanonical />
       <RouteIndexing />
+      <WebsiteStructuredData />
       <ScrollRestoration />
       <RouteAnnouncer />
       <Outlet />

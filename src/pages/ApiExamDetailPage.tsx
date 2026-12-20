@@ -1,3 +1,4 @@
+import { ExamStructuredData } from '@/components/seo/StructuredData'
 import { Link, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 
@@ -75,6 +76,7 @@ export default function ApiExamDetailPage() {
         <>
           {/* Page header */}
 
+          <ExamStructuredData exam={exam} subjectName={getLocalizedName(exam.subject, lang)} />
           <PageHeader
             breadcrumbs={[
               {
