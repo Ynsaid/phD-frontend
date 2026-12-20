@@ -1,3 +1,5 @@
+import { sitemapResponse } from './sitemap.mjs';
+
 const PUBLIC_ORIGIN = 'https://phdalgeria.space';
 const API_ORIGIN =
   'https://p01--phd-archive-staging--9h6nymp96xgw.code.run';
@@ -32,8 +34,12 @@ function jsonError(status, message) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const isSitemap = url.pathname === '/sitemap.xml';
+    if (isSitemap && request.method !== 'GET' && request.method !== 'HEAD') {
+      return jsonError(405, 'Method not allowed');
+    }
 
-    if (url.pathname !== '/api' && !url.pathname.startsWith('/api/')) {
+    if (!isSitemap && url.pathname !== '/api' && !url.pathname.startsWith('/api/')) {
       const assetResponse = await env.ASSETS.fetch(request);
       if (!/^\/admin(?:\/|$)/i.test(url.pathname)) return assetResponse;
       const headers = new Headers(assetResponse.headers);
@@ -45,7 +51,7 @@ export default {
       });
     }
 
-    if (url.pathname !== '/api/v1' && !url.pathname.startsWith('/api/v1/')) {
+    if (!isSitemap && url.pathname !== '/api/v1' && !url.pathname.startsWith('/api/v1/')) {
       return jsonError(404, 'API route not found');
     }
 
@@ -64,8 +70,8 @@ export default {
     }
 
     const upstream = new URL(API_ORIGIN);
-    upstream.pathname = url.pathname;
-    upstream.search = url.search;
+    upstream.pathname = isSitemap ? '/api/v1/sitemap/urls' : url.pathname;
+    upstream.search = isSitemap ? '' : url.search;
 
     const headers = new Headers();
     for (const name of REQUEST_HEADERS) {
@@ -82,12 +88,18 @@ export default {
       return jsonError(503, 'API temporarily unavailable');
     }
 
+    if (isSitemap) {
+      // Sitemap is public and must never forward browser cookies or identity headers.
+      for (const name of [...headers.keys()]) headers.delete(name);
+      headers.set('accept', 'application/json');
+    }
+
     headers.set('x-phd-proxy-secret', proxySecret);
     headers.set('x-phd-client-ip', clientIp);
 
     try {
       const response = await fetch(upstream, {
-        method: request.method,
+        method: isSitemap ? 'GET' : request.method,
         headers,
         body: request.method === 'GET' || request.method === 'HEAD'
           ? undefined
@@ -95,6 +107,8 @@ export default {
         redirect: 'manual',
         cache: 'no-store',
       });
+
+      if (isSitemap) return await sitemapResponse(response, request.method);
 
       if (response.status >= 300 && response.status < 400) {
         return jsonError(502, 'Unexpected API redirect');
