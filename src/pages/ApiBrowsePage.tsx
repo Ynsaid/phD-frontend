@@ -10,10 +10,41 @@ import Container from '@/components/common/Container'
 import PageHeader from '@/components/common/PageHeader'
 import ApiQueryGate from '@/components/common/ApiQueryGate'
 import EmptyState from '@/components/common/EmptyState'
-import { ExplorerSkeleton } from '@/components/common/Skeletons'
 import { ApiExamList, ApiPaginationControls } from '@/components/exams/ApiExamList'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
+
+// The search form and filters are already rendered. Only reserve one row
+// of result cards while the API loads, instead of a second page header
+// and five stacked list placeholders.
+function BrowseResultsSkeleton() {
+  const { t } = useTranslation()
+
+  return (
+    <div role="status" aria-live="polite" aria-busy="true">
+      <span className="sr-only">{t('common.loading')}</span>
+      <div aria-hidden="true">
+        <Skeleton className="mt-5 h-5 w-28" />
+        <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {['flex', 'hidden md:flex', 'hidden xl:flex'].map((visibility, i) => (
+            <div
+              key={i}
+              className={`${visibility} min-h-24 items-start gap-4 rounded-xl border bg-card p-4`}
+            >
+              <Skeleton className="size-10 shrink-0 rounded-lg" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-5 w-3/4" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-2/3" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
 
 export default function ApiBrowsePage() {
   const { t } = useTranslation()
@@ -64,12 +95,14 @@ export default function ApiBrowsePage() {
         <label className="grid gap-1 text-sm">{t('sort.label')}<select className={selectClass} value={sort} onChange={e => update('sort', e.target.value)}><option value="year">{t('sort.year')}</option><option value="recent">{t('sort.added')}</option><option value="title">{t('sort.alpha')}</option></select></label>
         <Button className="self-end" variant="outline" onClick={() => setParams({})}>{t('filters.clearAll')}</Button>
       </div>
-      <ApiQueryGate queries={[fields, subjects, universities, ...(field ? [specs] : []), exams]} fallback={<ExplorerSkeleton />}>
-        {exams.data?.data.length ? <>
-          <p className="mt-5 text-sm text-muted-foreground" aria-live="polite">{t('common.papers', { count: exams.data.pagination.total })}</p>
-          <ApiExamList exams={exams.data.data} /><ApiPaginationControls pagination={exams.data.pagination} onPage={p => update('page',String(p))} />
-        </> : <EmptyState className="mt-6" icon={SearchX} title={t('explorer.empty.title')} description={t('explorer.empty.body')} actions={<Button variant="outline" onClick={() => setParams({})}>{t('filters.clearAll')}</Button>} />}
-      </ApiQueryGate>
+      <div className="min-h-48">
+        <ApiQueryGate queries={[fields, subjects, universities, ...(field ? [specs] : []), exams]} fallback={<BrowseResultsSkeleton />}>
+          {exams.data?.data.length ? <>
+            <p className="mt-5 text-sm text-muted-foreground" aria-live="polite">{t('common.papers', { count: exams.data.pagination.total })}</p>
+            <ApiExamList exams={exams.data.data} /><ApiPaginationControls pagination={exams.data.pagination} onPage={p => update('page',String(p))} />
+          </> : <EmptyState className="mt-6" icon={SearchX} title={t('explorer.empty.title')} description={t('explorer.empty.body')} actions={<Button variant="outline" onClick={() => setParams({})}>{t('filters.clearAll')}</Button>} />}
+        </ApiQueryGate>
+      </div>
     </Container>
   </>
 }

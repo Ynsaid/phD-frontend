@@ -5,11 +5,12 @@ import { LoaderCircle } from 'lucide-react'
 import RootLayout from '@/components/layout/RootLayout'
 import PublicLayout from '@/components/layout/PublicLayout'
 import HomePage from '@/pages/HomePage'
+import ApiBrowsePage from '@/pages/ApiBrowsePage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import RouteError from '@/pages/RouteError'
 
-// Keep the home page eager; load other public routes only on navigation.
-const ApiBrowsePage = lazy(() => import('@/pages/ApiBrowsePage'))
+// Keep the two main entry routes eager so their layout is available immediately.
+// Load the remaining public routes only on navigation.
 const ApiExamDetailPage = lazy(() => import('@/pages/ApiExamDetailPage'))
 const FieldsPage = lazy(() => import('@/pages/FieldsPage'))
 const FieldPage = lazy(() => import('@/pages/FieldPage'))
@@ -59,7 +60,7 @@ export const router = createBrowserRouter(
           element: <PublicLayout />,
           children: [
             { index: true, element: <HomePage /> },
-            { path: 'exams', element: withSuspense(<ApiBrowsePage />) },
+            { path: 'exams', element: <ApiBrowsePage /> },
             { path: 'exams/:examId', element: withSuspense(<ApiExamDetailPage />) },
             { path: 'fields', element: withSuspense(<FieldsPage />) },
             { path: 'fields/:fieldSlug', element: withSuspense(<FieldPage />) },
