@@ -3,7 +3,6 @@ import { Direction } from 'radix-ui'
 import { useTranslation } from 'react-i18next'
 import { ThemeProvider } from './ThemeProvider'
 import { CatalogProvider } from '@/data/CatalogProvider'
-import { AdminAuthProvider } from '@/admin/AdminAuth'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import Toaster from '@/components/ui/sonner'
 
@@ -15,10 +14,8 @@ export default function AppProviders({ children }: { children: ReactNode }) {
       <Direction.Provider dir={dir}>
         <TooltipProvider delayDuration={300}>
           <CatalogProvider>
-            <AdminAuthProvider>
-              {children}
-              <Toaster />
-            </AdminAuthProvider>
+            {children}
+            <Toaster />
           </CatalogProvider>
         </TooltipProvider>
       </Direction.Provider>

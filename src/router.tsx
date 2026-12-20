@@ -21,6 +21,7 @@ const UniversitiesPage = lazy(() => import('@/pages/UniversitiesPage'))
 const AboutPage = lazy(() => import('@/pages/AboutPage'))
 
 // The admin area is split into its own chunks so students never download it.
+const AdminAuthLayout = lazy(() => import('@/pages/admin/AdminAuthLayout'))
 const AdminLayout = lazy(() => import('@/pages/admin/AdminLayout'))
 const AdminLoginPage = lazy(() => import('@/pages/admin/AdminLoginPage'))
 const AdminOverviewPage = lazy(() => import('@/pages/admin/AdminOverviewPage'))
@@ -74,17 +75,22 @@ export const router = createBrowserRouter(
             { path: '*', element: <NotFoundPage /> },
           ],
         },
-        { path: 'admin/login', element: withSuspense(<AdminLoginPage />) },
         {
-          path: 'admin',
-          element: withSuspense(<AdminLayout />),
+          element: withSuspense(<AdminAuthLayout />),
           children: [
-            { index: true, element: <AdminOverviewPage /> },
-            { path: 'documents', element: <AdminDocumentsPage /> },
-            { path: 'documents/new', element: <AdminDocumentFormPage /> },
-            { path: 'documents/:examId/edit', element: <AdminDocumentFormPage /> },
-            { path: 'catalog', element: <AdminCatalogPage /> },
-            { path: 'reports', element: <AdminReportsPage /> },
+            { path: 'admin/login', element: withSuspense(<AdminLoginPage />) },
+            {
+              path: 'admin',
+              element: withSuspense(<AdminLayout />),
+              children: [
+                { index: true, element: <AdminOverviewPage /> },
+                { path: 'documents', element: <AdminDocumentsPage /> },
+                { path: 'documents/new', element: <AdminDocumentFormPage /> },
+                { path: 'documents/:examId/edit', element: <AdminDocumentFormPage /> },
+                { path: 'catalog', element: <AdminCatalogPage /> },
+                { path: 'reports', element: <AdminReportsPage /> },
+              ],
+            },
           ],
         },
       ],
