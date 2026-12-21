@@ -1,6 +1,6 @@
 const SITE = 'https://phdalgeria.space';
 const BRAND = 'PhD.dz';
-const IMAGE = SITE + '/og-image-v1.png';
+const IMAGE = SITE + '/og-image-v1.jpg';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const TRACKING = new Set(['fbclid','gclid','dclid','msclkid','ttclid','igshid',
