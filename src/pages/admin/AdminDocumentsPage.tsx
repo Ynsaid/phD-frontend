@@ -1,3 +1,4 @@
+import { BulkPublishPanel, useBulkPublishDrafts } from "@/admin/BulkPublishDrafts"
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -28,7 +29,13 @@ export default function AdminDocumentsPage() {
   const lock = useRef(false)
   const query = useAdminDocuments({ status: status || undefined, page, limit: 20 })
   const mutation = useAdminDocumentMutation()
-  const busy = mutation.isPending || !!pending
+  const bulk = useBulkPublishDrafts({
+    lock,
+    blocked: mutation.isPending || !!pending,
+    onStart: () => { setMessage(''); mutation.reset() },
+    onFinish: () => setPage(1),
+  })
+  const busy = mutation.isPending || !!pending || bulk.isBusy
   useDocumentTitle(c.title)
 
   function requestAction(exam: ApiAdminExam, action: ExamAction) {
@@ -116,6 +123,11 @@ export default function AdminDocumentsPage() {
           <h1 className="text-2xl font-semibold">{c.title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{c.subtitle}</p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        <Button type="button" variant="outline" disabled={busy || query.isPending} onClick={() => void bulk.run()}>
+          {bulk.isBusy && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
+          {bulk.text.button}
+        </Button>
         {!busy && (
           <Button asChild>
             <Link to="/admin/documents/new">
@@ -124,7 +136,9 @@ export default function AdminDocumentsPage() {
             </Link>
           </Button>
         )}
+      </div>
       </header>
+    <BulkPublishPanel bulk={bulk} />
 
       <div className="flex flex-wrap items-center gap-2">
         <label className="text-sm" htmlFor="document-filter">
