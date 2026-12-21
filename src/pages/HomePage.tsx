@@ -31,10 +31,11 @@ import { examsPath } from "@/lib/catalog-routes";
 import { formatNumber } from "@/lib/format";
 
 const HERO_IMAGES = [
-  "/hero/img1.jpg",
-  "/hero/img2.jpg",
-  "/hero/img3.jpg",
-  "/hero/img4.jpg",
+  "/hero/img1.webp",
+  "/hero/img2.webp",
+  "/hero/img3.webp",
+  "/hero/img4.webp",
+  "/hero/img5.webp",
 ];
 
 type AppLang = ReturnType<typeof useLang>;
