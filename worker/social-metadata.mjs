@@ -203,6 +203,15 @@ export async function addSocialMetadata(request, response, env, apiOrigin, loade
   // Security headers and the original HTML/inline initialization script are retained.
   const input = new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   return new HTMLRewriter().on('head', {
-    element(element) { element.append(renderSocialTags(meta), { html: true }); },
+    element(element) {
+  const heroPreload = route.path === '/'
+    ? '<link rel="preload" as="image" href="/hero/img1.webp" type="image/webp" fetchpriority="high">'
+    : '';
+
+  element.append(
+    heroPreload + renderSocialTags(meta),
+    { html: true }
+  );
+},
   }).transform(input);
 }
