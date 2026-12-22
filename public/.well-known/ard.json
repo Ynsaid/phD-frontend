@@ -1,0 +1,40 @@
+{
+  "specVersion": "1.0",
+  "entries": [
+    {
+      "identifier": "urn:air:phdalgeria.space:exams",
+      "displayName": "Algerian PhD Exam Archive",
+      "type": "application/json",
+      "url": "https://phdalgeria.space/api/v1/exams",
+      "description": "Public read-only catalog of doctoral examination papers in Algeria.",
+      "tags": ["education", "phd", "algeria", "exams"],
+      "representativeQueries": [
+        "Find Algerian doctoral examination papers",
+        "Browse previous PhD exams",
+        "Find computer science doctoral exams"
+      ]
+    },
+    {
+      "identifier": "urn:air:phdalgeria.space:fields",
+      "displayName": "Academic Fields",
+      "type": "application/json",
+      "url": "https://phdalgeria.space/api/v1/fields",
+      "description": "Public catalog of academic fields.",
+      "representativeQueries": [
+        "List available academic fields",
+        "Explore PhD disciplines"
+      ]
+    },
+    {
+      "identifier": "urn:air:phdalgeria.space:universities",
+      "displayName": "Algerian Universities",
+      "type": "application/json",
+      "url": "https://phdalgeria.space/api/v1/universities",
+      "description": "University directory for the doctoral exam archive.",
+      "representativeQueries": [
+        "Find Algerian universities",
+        "List universities in the PhD archive"
+      ]
+    }
+  ]
+}

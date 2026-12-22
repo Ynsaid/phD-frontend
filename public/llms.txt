@@ -1,7 +1,28 @@
 # PhD.dz
 
-> مكتبة مواضيع الدكتوراه في الجزائر
+> A public educational archive of previous doctoral
+> examination papers from Algerian universities.
 
-## الصفحات الرئيسية
+The platform helps students discover examination papers
+by academic field, specialization, subject, university,
+and academic year.
 
-- [الصفحة الرئيسية](https://phd-archive-staging.younesaidjan6.workers.dev/): تصفح مواضيع الدكتوراه
+## Public Pages
+
+- [Homepage](https://phdalgeria.space/)
+- [Exams](https://phdalgeria.space/exams)
+- [Academic Fields](https://phdalgeria.space/fields)
+- [Universities](https://phdalgeria.space/universities)
+- [About](https://phdalgeria.space/about)
+
+## Public Resources
+
+- [Exam Catalog](https://phdalgeria.space/api/v1/exams)
+- [Academic Fields](https://phdalgeria.space/api/v1/fields)
+- [Universities](https://phdalgeria.space/api/v1/universities)
+- [Sitemap](https://phdalgeria.space/sitemap.xml)
+- [ARD Manifest](https://phdalgeria.space/.well-known/ard.json)
+
+## Languages
+
+Arabic, English, French.

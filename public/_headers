@@ -6,3 +6,12 @@
   Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-oAD2DbG844rS3y5cJo3lJIceuteaQQL182FG417zJl8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://ff708f31cb037ebc0174a6ee9b9ca44d.r2.cloudflarestorage.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+  /.well-known/ard.json
+  Content-Type: application/ai-catalog+json
+
+/.well-known/ai-catalog.json
+  Content-Type: application/ai-catalog+json
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
