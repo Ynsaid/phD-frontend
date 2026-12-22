@@ -120,7 +120,7 @@ function HeroSlider() {
         className="absolute inset-0 -z-10 bg-gradient-to-b from-background/50 via-background/30 to-background"
       />
 
-      <div className="absolute inset-x-0 bottom-5 z-10 flex justify-center gap-2">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center">
         {HERO_IMAGES.map((_, i) => (
           <button
             key={i}
@@ -129,8 +129,13 @@ function HeroSlider() {
             aria-current={i === active}
             disabled={failed.includes(i)}
             onClick={() => setRequested(i)}
-            className={`h-1.5 rounded-full transition-all duration-300 disabled:opacity-30 motion-reduce:transition-none ${i === active ? "w-6 bg-foreground/70" : "w-1.5 bg-foreground/30 hover:bg-foreground/50"}`}
-          />
+            className="group pointer-events-auto inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-primary focus-visible:-outline-offset-2"
+          >
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none h-1.5 rounded-full transition-all duration-300 motion-reduce:transition-none ${i === active ? "w-6 bg-foreground/70" : "w-1.5 bg-foreground/30 group-hover:bg-foreground/50"}`}
+            />
+          </button>
         ))}
       </div>
     </>
