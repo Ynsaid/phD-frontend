@@ -65,7 +65,7 @@ function DesktopNav() {
         ref={bubbleRef}
         hidden
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 -z-10 rounded-[10px] bg-primary/10 shadow-sm ring-1 ring-inset ring-primary/20 transition-[transform,width] duration-[450ms] ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none"
+        className="pointer-events-none absolute inset-y-0 left-0 -z-10 rounded-[10px] bg-primary/10 transition-[transform,width] duration-[450ms] ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none"
       />
 
       <ul className="flex items-center gap-1">
