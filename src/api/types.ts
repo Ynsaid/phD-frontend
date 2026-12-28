@@ -168,6 +168,7 @@ export interface ApiAdminExam {
 
   publishedAt: string | null;
   createdAt: string;
+  downloadCount?: number;
   updatedAt: string;
 
   subject: {
@@ -212,7 +213,14 @@ export interface CreateExamInput {
 export type UpdateExamInput =
   Partial<CreateExamInput>;
 
+export type AdminExamSort = 'NEWEST' | 'OLDEST' | 'YEAR_DESC' | 'YEAR_ASC' | 'DOWNLOADS_DESC' | 'DOWNLOADS_ASC';
+
+export interface AdminExamListResponse extends PaginatedResponse<ApiAdminExam> {
+  counts?: Record<ApiExamStatus, number>;
+}
+
 export interface AdminExamFilters {
+  sort?: AdminExamSort;
   status?: ApiExamStatus;
   page?: number;
   limit?: number;

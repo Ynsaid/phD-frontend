@@ -1,5 +1,6 @@
+import type { AdminExamListResponse } from './types'
 import { api, ApiError } from './client'
-import type { AdminExamFilters, ApiAdminExam, CreateExamInput, PaginatedResponse, UpdateExamInput } from './types'
+import type { AdminExamFilters, ApiAdminExam, CreateExamInput, UpdateExamInput } from './types'
 
 const base = '/admin/exams'
 const path = (id: string) => base + '/' + encodeURIComponent(id)
@@ -9,7 +10,8 @@ export const adminDocumentsApi = {
   async list(filters: AdminExamFilters = {}, signal?: AbortSignal) {
     const params = new URLSearchParams({ page: String(filters.page ?? 1), limit: String(filters.limit ?? 20) })
     if (filters.status) params.set('status', filters.status)
-    const result = await api.get<PaginatedResponse<ApiAdminExam>>(base + '?' + params, { signal, cache: 'no-store' })
+    if (filters.sort && filters.sort !== 'NEWEST') params.set('sort', filters.sort)
+    const result = await api.get<AdminExamListResponse>(base + '?' + params, { signal, cache: 'no-store' })
     if (!Array.isArray(result?.data) || !Number.isSafeInteger(result?.pagination?.total)) {
       throw new ApiError(500, 'Unexpected admin exams response')
     }

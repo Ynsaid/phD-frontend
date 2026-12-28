@@ -1,3 +1,5 @@
+import { DocumentStats, DocumentSort, useDocumentListPresentation } from '@/admin/AdminDocumentsControls'
+import type { AdminExamSort } from '@/api/types'
 import { BulkPublishPanel, useBulkPublishDrafts } from "@/admin/BulkPublishDrafts"
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
@@ -24,10 +26,12 @@ export default function AdminDocumentsPage() {
   const { pending } = useAdminAuth()
   const [status, setStatus] = useState<ApiExamStatus | ''>('')
   const [page, setPage] = useState(1)
+  const [sort, setSort] = useState<AdminExamSort>('NEWEST')
+  const presentation = useDocumentListPresentation()
   const [message, setMessage] = useState('')
   const [confirm, setConfirm] = useState<PendingAction | null>(null)
   const lock = useRef(false)
-  const query = useAdminDocuments({ status: status || undefined, page, limit: 20 })
+  const query = useAdminDocuments({ status: status || undefined, page, limit: 20, sort })
   const mutation = useAdminDocumentMutation()
   const bulk = useBulkPublishDrafts({
     lock,
@@ -140,7 +144,9 @@ export default function AdminDocumentsPage() {
       </header>
     <BulkPublishPanel bulk={bulk} />
 
-      <div className="flex flex-wrap items-center gap-2">
+      <DocumentStats counts={query.data?.counts} active={status} disabled={busy}
+      onSelect={next => { setStatus(next); setPage(1); setMessage(''); mutation.reset() }} />
+    <div className="flex flex-wrap items-center gap-2">
         <label className="text-sm" htmlFor="document-filter">
           {c.selectStatus}
         </label>
@@ -168,7 +174,9 @@ export default function AdminDocumentsPage() {
           {c.refresh}
         </Button>
         {mutation.isPending && <LoaderCircle className="size-4 animate-spin" />}
-      </div>
+      <DocumentSort value={sort} disabled={busy}
+        onChange={next => { setSort(next); setPage(1); setMessage(''); mutation.reset() }} />
+    </div>
 
       {message && <p role="status" className="rounded-lg border p-3 text-sm">{message}</p>}
       {mutation.isError && (
@@ -196,10 +204,10 @@ export default function AdminDocumentsPage() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[760px] text-sm">
+                <table className="w-full min-w-[1050px] text-sm">
                   <thead className="border-b bg-muted/30">
                     <tr>
-                      {[c.titleLabel, c.university, c.year, c.files, c.selectStatus, c.actions].map((x) => (
+                      {[c.titleLabel,c.university,c.year,presentation.labels.added,c.files,presentation.labels.downloads,c.selectStatus,c.actions].map((x) => (
                         <th key={x} scope="col" className="px-4 py-3 text-start text-xs">
                           {x}
                         </th>
@@ -217,7 +225,9 @@ export default function AdminDocumentsPage() {
                         <td className="px-4 py-3 whitespace-nowrap">
                           {exam.academicYearStart}–{exam.academicYearStart + 1}
                         </td>
-                        <td className="px-4 py-3">{exam.files.length}</td>
+                        <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">{presentation.date(exam.createdAt)}</td>
+              <td className="px-4 py-3">{exam.files.length}</td>
+              <td className="px-4 py-3 tabular-nums" title={presentation.labels.downloadHint}>{presentation.number(exam.downloadCount)}</td>
                         <td className="px-4 py-3">
                           <Badge variant={exam.status === 'PUBLISHED' ? 'brand' : 'muted'}>
                             {c[exam.status]}
