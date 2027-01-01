@@ -71,9 +71,6 @@ export default function SiteFooter() {
             <li><a className={linkClass} href="https://www.facebook.com/yyyns.aid/" target="_blank" rel="noopener noreferrer">
               {t('footer.contact.facebook')}
             </a></li>
-            <li><a className={linkClass} href="https://api.whatsapp.com/send/?phone=213795065655&text&type=phone_number&app_absent=0" target="_blank" rel="noopener noreferrer">
-              {t('footer.contact.whatsapp')}
-            </a></li>
           </ul>
         </nav>
       </Container>

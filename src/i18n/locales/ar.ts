@@ -124,7 +124,6 @@ const ar = {
       title: "تواصل معنا",
       telegram: "تليغرام",
       facebook: "فيسبوك",
-      whatsapp: "واتساب",
     }
   },
   errors: {

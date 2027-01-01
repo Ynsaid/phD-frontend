@@ -106,6 +106,17 @@ A link can be useful to share without needing its own entry in search results. F
 
 Production discovery: [Sitemap](https://phdalgeria.space/sitemap.xml) · [Robots policy](https://phdalgeria.space/robots.txt)
 
+## Worker configuration
+
+Before deploying, set these **Worker secrets** in each Cloudflare environment.
+For local Worker development use an ignored `.dev.vars` file. Never expose these settings via Vite.
+
+- `API_ORIGIN`: backend HTTPS origin only (e.g. `https://backend.example.com`), lowercase and without `/api/v1`. Do not use the frontend domain.
+- `PROXY_SHARED_SECRET`: keep the existing shared value configured on the backend and Worker.
+
+Without a valid origin, API and sitemap requests return 503 and public pages fall back to static HTML.
+Run `node --test worker/*.test.mjs scripts/*.test.mjs` before deploying and verify `/api/v1/health` and `/sitemap.xml` afterwards.
+
 ## Before deploying
 
 - Build and preview the frontend. Open a subject or exam URL directly and refresh it.

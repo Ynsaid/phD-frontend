@@ -100,7 +100,6 @@ const en = {
       title: "Contact us",
       telegram: "Telegram",
       facebook: "Facebook",
-      whatsapp: "WhatsApp",
     }
   },
   errors: {
