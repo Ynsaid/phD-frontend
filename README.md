@@ -40,8 +40,8 @@ Students can share a link to an individual exam or report a problem with a docum
 ### Mobile Experience
 
 <p align="center">
-  <img src="./docs/images/mobile-1.webp" width="32%" alt="Mobile Homepage" />
-  <img src="./docs/images/mobile-2.webp" width="32%" alt="Mobile Search" />
+   <img width="32%" alt="Mobile Homepage src="https://github.com/user-attachments/assets/1156ef2b-a914-47af-a0af-73b83e0619f9" />
+   <img  width="32%" alt="Mobile Search" src="https://github.com/user-attachments/assets/fa78644d-2a1f-4ac3-8379-e102c5ec1548" />
   <img src="./docs/images/mobile-3.webp" width="32%" alt="Mobile Exam Details" />
 </p>
 
