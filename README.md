@@ -13,6 +13,38 @@ This repository contains the React web application: the public archive and the a
 
 Students can share a link to an individual exam or report a problem with a document. Administrators manage catalog entries, attach papers and solutions, review reports, and move documents between draft, published, and archived states.
 
+## Project Preview
+
+<p align="center">
+   <img width="49%" alt="PhD Algeria — Homepage" src="https://github.com/user-attachments/assets/3fa88bb8-6291-4290-977b-40a3d4df1845" />
+   <img  width="49%" alt="PhD Algeria — Browse Exams" src="https://github.com/user-attachments/assets/f5dff0db-fa71-4e8f-b203-42acaf868d10" />
+</p>
+
+<p align="center">
+   <img width="49%" alt="Browse by University" src="https://github.com/user-attachments/assets/6c0e954f-0687-45da-b7a7-7a35021f341a" />
+   <img width="49%" alt="Browse by Academic Field" src="https://github.com/user-attachments/assets/433c97f2-8211-426e-9744-36046188a51c" />
+</p>
+
+<p align="center">
+   <img  width="49%" alt="Exam Details" src="https://github.com/user-attachments/assets/03383923-7a50-4f16-8175-33fa627b4c16" />
+   <img  width="49%" alt="PDF Preview" src="https://github.com/user-attachments/assets/4e4ced4d-6613-49f6-ad88-76a3bc7c73d2" />
+</p>
+
+### Light & Dark Mode
+
+<p align="center">
+   <img width="49%" alt="Dark Mode" src="https://github.com/user-attachments/assets/3a7722ab-e118-4c14-b7f4-50d080859c20" />
+  <img width="49%" alt="PhD Algeria — Homepage" src="https://github.com/user-attachments/assets/3fa88bb8-6291-4290-977b-40a3d4df1845" />
+</p>
+
+### Mobile Experience
+
+<p align="center">
+  <img src="./docs/images/mobile-1.webp" width="32%" alt="Mobile Homepage" />
+  <img src="./docs/images/mobile-2.webp" width="32%" alt="Mobile Search" />
+  <img src="./docs/images/mobile-3.webp" width="32%" alt="Mobile Exam Details" />
+</p>
+
 ## Local setup
 
 Use Node.js and npm from the frontend repository root. You also need a reachable development API for catalog data and admin features.
