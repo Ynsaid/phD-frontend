@@ -42,7 +42,7 @@ Students can share a link to an individual exam or report a problem with a docum
 <p align="center">
    <img width="20%" alt="Mobile Homepage" src="https://github.com/user-attachments/assets/1156ef2b-a914-47af-a0af-73b83e0619f9" />
    <img  width="20%" alt="Mobile Search" src="https://github.com/user-attachments/assets/fa78644d-2a1f-4ac3-8379-e102c5ec1548" />
-   <img width="32%" alt="Mobile Exam Details" src="https://github.com/user-attachments/assets/ba729cfa-0ee5-4fff-a2ac-7d5483e1c035" />
+   <img width="20%" alt="Mobile Exam Details" src="https://github.com/user-attachments/assets/ba729cfa-0ee5-4fff-a2ac-7d5483e1c035" />
 </p>
 
 ## Local setup
