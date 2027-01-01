@@ -2,12 +2,41 @@
   "name": "phd-archive-staging",
   "compatibility_date": "2026-12-17",
   "main": "./worker/index.mjs",
+
+  "workers_dev": false,
+  "preview_urls": false,
+
+  "previews": {},
+
+  "routes": [
+    {
+      "pattern": "phdalgeria.space",
+      "custom_domain": true
+    }
+  ],
+
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api","/api/*","/admin","/admin/*","/sitemap.xml","/","/exams","/exams/*","/fields","/fields/*","/universities","/universities/","/about","/about/"],
+    "run_worker_first": [
+      "/api",
+      "/api/*",
+      "/admin",
+      "/admin/*",
+      "/sitemap.xml",
+      "/",
+      "/exams",
+      "/exams/*",
+      "/fields",
+      "/fields/*",
+      "/universities",
+      "/universities/",
+      "/about",
+      "/about/"
+    ]
   },
+
   "observability": {
     "enabled": true,
     "redact_query_string": true,
@@ -15,18 +44,10 @@
       "enabled": true,
       "invocation_logs": true,
       "head_sampling_rate": 1,
-      "persist": true,
+      "persist": true
     },
     "traces": {
-      "enabled": false,
-    },
-    "workers_dev": false,
-    "preview_urls": false,
-    "routes": [
-      {
-        "pattern": "phdalgeria.space",
-        "custom_domain": true,
-      },
-    ],
-  },
+      "enabled": false
+    }
+  }
 }
