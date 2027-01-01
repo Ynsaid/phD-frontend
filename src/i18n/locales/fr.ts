@@ -127,7 +127,6 @@ const fr: Translation = {
       title: "Contactez-nous",
       telegram: "Telegram",
       facebook: "Facebook",
-      whatsapp: "WhatsApp",
     },
   },
   errors: {

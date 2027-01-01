@@ -3,8 +3,17 @@ import { addSocialMetadata, socialAssetRequest } from './social-metadata.mjs';
 import { sitemapResponse } from './sitemap.mjs';
 
 const PUBLIC_ORIGIN = 'https://phdalgeria.space';
-const API_ORIGIN =
-  'https://p01--phd-archive-staging--9h6nymp96xgw.code.run';
+// Only the Worker configuration may select the host receiving credentials.
+function apiOrigin(value) {
+  if (typeof value !== 'string') return null;
+  try {
+    const { origin, protocol } = new URL(value);
+    if (protocol !== 'https:' || origin === PUBLIC_ORIGIN) return null;
+    return value === origin || value === origin + '/' ? origin : null;
+  } catch {
+    return null;
+  }
+}
 
 const METHODS = new Set(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']);
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -36,6 +45,7 @@ function jsonError(status, message) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const backend = apiOrigin(env.API_ORIGIN);
     const isSitemap = url.pathname === '/sitemap.xml';
     if (isSitemap && request.method !== 'GET' && request.method !== 'HEAD') {
       return jsonError(405, 'Method not allowed');
@@ -44,7 +54,7 @@ export default {
     if (!isSitemap && url.pathname !== '/api' && !url.pathname.startsWith('/api/')) {
       const assetResponse = await env.ASSETS.fetch(socialAssetRequest(request));
       if (!/^\/admin(?:\/|$)/i.test(url.pathname)) {
-        return addSocialMetadata(request, assetResponse, env, API_ORIGIN);
+        return backend ? addSocialMetadata(request, assetResponse, env, backend) : assetResponse;
       }
       const headers = new Headers(assetResponse.headers);
       headers.set('X-Robots-Tag', 'noindex, follow');
@@ -73,7 +83,8 @@ export default {
       return jsonError(403, 'Invalid request origin');
     }
 
-    const upstream = new URL(API_ORIGIN);
+    if (!backend) return jsonError(503, 'API temporarily unavailable');
+    const upstream = new URL(backend);
     upstream.pathname = isSitemap ? '/api/v1/sitemap/urls' : url.pathname;
     upstream.search = isSitemap ? '' : url.search;
 
