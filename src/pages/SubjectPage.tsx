@@ -14,7 +14,7 @@ import PageHeader, { MetaItem } from '@/components/common/PageHeader'
 import ApiQueryGate from '@/components/common/ApiQueryGate'
 import EmptyState from '@/components/common/EmptyState'
 import { ExplorerSkeleton } from '@/components/common/Skeletons'
-import { ApiSubjectCard } from '@/components/catalog/ApiCatalogCards'
+import SubjectDirectory from '@/components/catalog/SubjectDirectory'
 import { ApiExamList, ApiPaginationControls } from '@/components/exams/ApiExamList'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -75,7 +75,7 @@ function SubjectContent({ field, spec, subject, siblings }: { field: ApiField; s
       </ApiQueryGate>
       {siblings.length > 0 && <section className="mt-14 border-t pt-8">
         <h2 className="text-lg font-semibold">{t('subject.relatedTitle', { spec: getLocalizedName(spec, lang) })}</h2>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{siblings.map(item => <ApiSubjectCard key={item.id} subject={item} field={field.slug} specialization={spec.slug} />)}</div>
+        <SubjectDirectory subjects={siblings} field={field.slug} specialization={spec.slug} />
       </section>}
     </Container>
   </>

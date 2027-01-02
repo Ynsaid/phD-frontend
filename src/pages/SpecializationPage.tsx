@@ -9,7 +9,8 @@ import { useLang } from '@/hooks/useLocale'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { getLocalizedName } from '@/lib/localization'
 import { examsPath, fieldPath } from '@/lib/catalog-routes'
-import { normalize, tokenize } from '@/lib/text'
+import { matchesSubject } from '@/lib/subject-groups'
+import { tokenize } from '@/lib/text'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import Container from '@/components/common/Container'
@@ -17,7 +18,7 @@ import PageHeader, { MetaItem } from '@/components/common/PageHeader'
 import ApiQueryGate from '@/components/common/ApiQueryGate'
 import EmptyState from '@/components/common/EmptyState'
 import { GridPageSkeleton } from '@/components/common/Skeletons'
-import { ApiSubjectCard } from '@/components/catalog/ApiCatalogCards'
+import SubjectDirectory from '@/components/catalog/SubjectDirectory'
 import { ApiExamList } from '@/components/exams/ApiExamList'
 import SectionHeader, { SectionLink } from '@/components/common/SectionHeader'
 import { NotFoundContent } from './NotFoundPage'
@@ -49,8 +50,7 @@ function SpecializationContent({ field, spec }: { field: ApiField; spec: ApiSpec
   const subjects = useSubjects(filters)
   const recent = useExams({ ...filters, sort: 'recent', limit: 3 })
   const tokens = tokenize(query)
-  const visible = (subjects.data ?? []).filter(subject =>
-    tokens.every(token => normalize([subject.name, subject.nameAr, subject.nameEn].filter(Boolean).join(' ')).includes(token)))
+  const visible = (subjects.data ?? []).filter(subject => matchesSubject(subject, tokens))
   return <>
     <PageHeader breadcrumbs={[
       { label: t('nav.home'), to: '/' }, { label: t('apiPages.fields'), to: '/fields' },
@@ -66,9 +66,7 @@ function SpecializationContent({ field, spec }: { field: ApiField; spec: ApiSpec
           <Input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={t('spec.searchSubjects')} aria-label={t('spec.searchSubjects')} className="ps-9" /></div>
       </div>
       <ApiQueryGate queries={[subjects]} fallback={<GridPageSkeleton />}>
-        {visible.length ? <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map(subject => <ApiSubjectCard key={subject.id} subject={subject} field={field.slug} specialization={spec.slug} tokens={tokens} />)}
-        </div> : <EmptyState className="mt-5" icon={SearchX} title={t('spec.noSubjects.title', { query })} description={t('spec.noSubjects.body')}
+        {visible.length ? <SubjectDirectory subjects={visible} field={field.slug} specialization={spec.slug} tokens={tokens} /> : <EmptyState className="mt-5" icon={SearchX} title={t('spec.noSubjects.title', { query })} description={t('spec.noSubjects.body')}
           actions={<Button variant="outline" onClick={() => setQuery('')}>{t('search.clear')}</Button>} />}
       </ApiQueryGate>
       <section className="mt-16">

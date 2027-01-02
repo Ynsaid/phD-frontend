@@ -1,0 +1,278 @@
+[
+  {
+    "fr": "Algorithmique et structures de données",
+    "ar": "الخوارزميات وهياكل البيانات",
+    "en": "Algorithms & data structures",
+    "slugs": [
+      "algorithmique",
+      "algorithmique-avancee",
+      "algorithmique-avancee-et-analyse-de-donnees",
+      "algorithmique-avancee-et-complexite",
+      "algorithmique-avancee-et-systemes-d-exploitation",
+      "algorithmique-avancee-complexite-et-systemes-d-exploitation",
+      "algorithmique-et-structure-de-donnees-3",
+      "algorithmique-et-complexite",
+      "algorithmique-et-modelisation",
+      "algorithmique-et-paradigmes-de-programmation",
+      "algorithmique-et-programmation-parallele",
+      "algorithmique-et-structures-de-donnees",
+      "algorithmique-et-structures-de-donnees-avancees",
+      "algorithmique-et-structures-de-donnees-et-intelligence-artificielle",
+      "algorithmique-et-theorie-des-graphes",
+      "algorithmique-complexite-et-bases-de-donnees",
+      "algorithmique-structures-de-donnees-avancees-et-complexite",
+      "complexite",
+      "conception-et-analyse-des-algorithmes",
+      "structures-complexes-et-algorithmique"
+    ]
+  },
+  {
+    "fr": "Cryptographie",
+    "ar": "التشفير",
+    "en": "Cryptography",
+    "slugs": [
+      "cryptographie",
+      "cryptographie-et-cybersecurite",
+      "systemes-cryptographiques"
+    ]
+  },
+  {
+    "fr": "Sécurité informatique et cybersécurité",
+    "ar": "أمن المعلومات والأمن السيبراني",
+    "en": "Security & cybersecurity",
+    "slugs": [
+      "cybersecurite",
+      "security-of-systems-networks-and-applications",
+      "securite-des-reseaux",
+      "securite-informatique"
+    ]
+  },
+  {
+    "fr": "Réseaux et communications",
+    "ar": "الشبكات والاتصالات",
+    "en": "Networks & communications",
+    "slugs": [
+      "interconnexion-et-gestion-des-reseaux",
+      "routage-ip-et-reseaux-haut-debit",
+      "reseaux-tcp-ip",
+      "reseaux-tcp-ip-et-administration-des-reseaux",
+      "reseaux-avances",
+      "reseaux-avances-et-systemes-distribues",
+      "reseaux-avances-systemes-repartis-et-cryptographie-avancee",
+      "reseaux-de-communication",
+      "reseaux-et-architecture-des-systemes-de-communication",
+      "reseaux-et-genie-logiciel",
+      "reseaux-et-applications-reparties",
+      "reseaux-et-bases-de-donnees",
+      "reseaux-et-programmation-concurrente",
+      "reseaux-et-protocoles",
+      "reseaux-et-protocoles-bases-de-donnees-avancees",
+      "reseaux-et-systemes-distribues",
+      "reseaux-informatiques",
+      "reseaux-informatiques-et-securite",
+      "reseaux-systemes-distribues-et-securite-des-systemes",
+      "systemes-informatiques-et-reseaux",
+      "epreuve-de-specialite-stic"
+    ]
+  },
+  {
+    "fr": "Analyse et fouille de données",
+    "ar": "تحليل البيانات والتنقيب عنها",
+    "en": "Data analysis & mining",
+    "slugs": [
+      "analyse-de-donnees",
+      "analyse-de-donnees-bases-de-donnees-et-intelligence-artificielle",
+      "data-analysis-and-advanced-statistics",
+      "entrepots-et-fouille-de-donnees",
+      "fouille-de-donnees",
+      "fouille-de-donnees-et-algorithmique-avancee",
+      "fouille-de-donnees-et-logique-mathematique",
+      "introduction-au-data-mining"
+    ]
+  },
+  {
+    "fr": "Apprentissage automatique",
+    "ar": "تعلم الآلة",
+    "en": "Machine learning",
+    "slugs": [
+      "apprentissage-automatique",
+      "apprentissage-automatique-du-lexique",
+      "apprentissage-automatique-et-algorithmes-paralleles",
+      "apprentissage-automatique-et-classification",
+      "apprentissage-automatique-et-fouille-de-donnees",
+      "classification",
+      "machine-and-deep-learning",
+      "reconnaissance-de-formes",
+      "reconnaissance-des-formes-et-apprentissage",
+      "reseaux-de-neurones",
+      "reseaux-de-neurones-et-apprentissage-automatique"
+    ]
+  },
+  {
+    "fr": "Bases de données",
+    "ar": "قواعد البيانات",
+    "en": "Databases",
+    "slugs": [
+      "architecture-et-administration-des-bases-de-donnees",
+      "bases-de-donnees",
+      "bases-de-donnees-avancees",
+      "bases-de-donnees-avancees-et-services-web",
+      "bases-de-donnees-avancees-et-web-semantique",
+      "bases-de-donnees-avancees-et-data-mining",
+      "bases-de-donnees-et-systemes-d-information-avances",
+      "bases-de-donnees-et-fouille-de-donnees",
+      "bases-de-donnees-et-genie-logiciel",
+      "systemes-de-gestion-de-bases-de-donnees"
+    ]
+  },
+  {
+    "fr": "Génie logiciel et conception",
+    "ar": "هندسة البرمجيات والتصميم",
+    "en": "Software engineering & design",
+    "slugs": [
+      "analyse-et-conception-objet",
+      "gestion-de-projets-et-bases-de-donnees-avancees",
+      "genie-logiciel",
+      "genie-logiciel-avance",
+      "genie-logiciel-et-gestion-de-projets",
+      "genie-logiciel-et-interaction-homme-machine",
+      "genie-logiciel-oriente-objet",
+      "specification-et-verification-des-systemes-et-structures-de-donnees",
+      "epreuve-de-specialite-genie-logiciel-avance-et-applications"
+    ]
+  },
+  {
+    "fr": "Intelligence artificielle",
+    "ar": "الذكاء الاصطناعي",
+    "en": "Artificial intelligence",
+    "slugs": [
+      "intelligence-artificielle",
+      "intelligence-artificielle-avancee",
+      "intelligence-artificielle-distribuee",
+      "intelligence-artificielle-et-apprentissage",
+      "intelligence-artificielle-et-ingenierie-des-connaissances",
+      "intelligence-artificielle-et-optimisation-combinatoire",
+      "intelligence-artificielle-et-reconnaissance-de-formes",
+      "intelligence-artificielle-et-ses-applications",
+      "intelligence-artificielle-raisonnement-et-apprentissage",
+      "methodes-avancees-pour-l-intelligence-artificielle",
+      "methodes-de-l-intelligence-artificielle",
+      "methodes-et-techniques-de-l-intelligence-artificielle",
+      "outils-de-l-intelligence-artificielle-et-big-data",
+      "resolution-de-problemes",
+      "resolution-de-problemes-et-apprentissage-automatique"
+    ]
+  },
+  {
+    "fr": "Connaissances et raisonnement",
+    "ar": "تمثيل المعرفة والاستدلال",
+    "en": "Knowledge & reasoning",
+    "slugs": [
+      "formalismes-de-representation-des-connaissances",
+      "representation-des-connaissances",
+      "representation-des-connaissances-et-raisonnement",
+      "resolution-de-problemes-representation-des-connaissances",
+      "resolution-de-problemes-representation-des-connaissances-et-raisonnement",
+      "systemes-a-base-de-connaissances"
+    ]
+  },
+  {
+    "fr": "Modélisation et optimisation",
+    "ar": "النمذجة والتحسين",
+    "en": "Modelling & optimization",
+    "slugs": [
+      "modelisation-et-evaluation",
+      "modelisation-et-techniques-d-optimisation",
+      "modelisation-et-evaluation-des-performances-des-systemes",
+      "modelisation-simulation-optimisation-et-bases-de-donnees",
+      "modelisation-simulation-techniques-d-optimisation-et-bases-de-donnees",
+      "optimisation-combinatoire-et-algorithmique",
+      "recherche-operationnelle-avancee"
+    ]
+  },
+  {
+    "fr": "Programmation et compilation",
+    "ar": "البرمجة والترجمة البرمجية",
+    "en": "Programming & compilers",
+    "slugs": [
+      "compilation-et-theorie-des-langages",
+      "programmation-avancee",
+      "programmation-orientee-objet",
+      "techniques-de-programmation-avancees"
+    ]
+  },
+  {
+    "fr": "Systèmes et architectures",
+    "ar": "الأنظمة والمعماريات",
+    "en": "Systems & architecture",
+    "slugs": [
+      "algorithmes-distribues",
+      "architectures-paralleles",
+      "systemes-embarques",
+      "systemes-complexes-et-intelligence-computationnelle-et-bases-de-donnees-avancees",
+      "systemes-complexes-et-imagerie",
+      "systemes-d-exploitation-et-reseaux-de-communication",
+      "systemes-d-exploitation-et-systemes-distribues",
+      "systemes-distribues",
+      "systemes-d-exploitation",
+      "systemes-d-exploitation-embarques-et-parallelisme"
+    ]
+  },
+  {
+    "fr": "Systèmes d’information",
+    "ar": "نظم المعلومات",
+    "en": "Information systems",
+    "slugs": [
+      "conception-de-systemes-d-information-interoperables",
+      "systemes-d-information",
+      "systemes-d-information-distribues-et-fouille-de-donnees-et-recherche-operationnelle",
+      "systemes-d-information-et-d-aide-a-la-decision",
+      "systemes-d-information-avances",
+      "systemes-d-information-et-aide-a-la-decision",
+      "systemes-d-information-et-bases-de-donnees",
+      "systemes-d-information-et-connaissance",
+      "epreuve-de-specialite-systemes-d-information-avances"
+    ]
+  },
+  {
+    "fr": "Théorie de l’information et traitement",
+    "ar": "نظرية المعلومات ومعالجتها",
+    "en": "Information theory & processing",
+    "slugs": [
+      "theorie-de-l-information",
+      "traitement-de-l-information"
+    ]
+  },
+  {
+    "fr": "Mathématiques",
+    "ar": "الرياضيات",
+    "en": "Mathematics",
+    "slugs": [
+      "fondements-mathematiques"
+    ]
+  },
+  {
+    "fr": "Infographie",
+    "ar": "الرسوميات",
+    "en": "Computer graphics",
+    "slugs": [
+      "rendu-et-animation"
+    ]
+  },
+  {
+    "fr": "Culture générale",
+    "ar": "الثقافة العامة",
+    "en": "General knowledge",
+    "slugs": [
+      "culture-generale"
+    ]
+  },
+  {
+    "fr": "Informatique générale",
+    "ar": "الإعلام الآلي العام",
+    "en": "General computer science",
+    "slugs": [
+      "epreuve-generale-informatique"
+    ]
+  }
+]
