@@ -1,3 +1,4 @@
+import { examDisplay } from '@/lib/exam-display.mjs'
 import { FileText } from 'lucide-react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -29,48 +30,51 @@ export function ApiExamList({
 
   return (
     <ul className="mt-5 grid gap-3  md:grid-cols-2 xl:grid-cols-3 ">
-      {exams.map((exam) => (
-        <li key={exam.id}>
-          <Link
-            to={`/exams/${encodeURIComponent(exam.id)}`}
-            className="flex items-start gap-4 rounded-xl border bg-card p-4 transition-colors hover:border-foreground/20 hover:shadow-sm"
-          >
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              <FileText
-                className="size-5"
-                aria-hidden="true"
-              />
-            </span>
+      {exams.map((exam) => {
+        const { title, badge } = examDisplay(exam, lang)
+        const subject = getLocalizedName(exam.subject, lang)
+        return (
+          <li key={exam.id}>
+            <Link
+              to={`/exams/${encodeURIComponent(exam.id)}`}
+              className="flex items-start gap-4 rounded-xl border bg-card p-4 transition-colors hover:border-foreground/20 hover:shadow-sm"
+            >
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                <FileText
+                  className="size-5"
+                  aria-hidden="true"
+                />
+              </span>
 
-            <div className="min-w-0 flex-1">
-              <h3 className="break-words font-semibold">
-                {exam.title}
-              </h3>
+              <div className="min-w-0 flex-1">
+                <h3 className="break-words font-semibold">
+                  <bdi>{title}</bdi>
+                </h3>
 
-              <p className="mt-1 text-sm text-muted-foreground">
-                {getLocalizedName(exam.subject, lang)}
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {subject !== title && <><bdi>{subject}</bdi>{' · '}</>}
 
-                {' · '}
+                  {getLocalizedName(exam.university, lang)}
 
-                {getLocalizedName(exam.university, lang)}
+                  {' · '}
 
-                {' · '}
+                  <bdi>{exam.academicYear}</bdi>
+                </p>
 
-                {exam.academicYear}
-              </p>
-
-              {exam.hasSolution && (
-                <Badge
-                  variant="brand"
-                  className="mt-2"
-                >
-                  {t('exam.solutionAvailable')}
-                </Badge>
-              )}
-            </div>
-          </Link>
-        </li>
-      ))}
+                {badge && <Badge variant="muted" className="mt-2 me-2 whitespace-normal">{badge}</Badge>}
+                {exam.hasSolution && (
+                  <Badge
+                    variant="brand"
+                    className="mt-2"
+                  >
+                    {t('exam.solutionAvailable')}
+                  </Badge>
+                )}
+              </div>
+            </Link>
+          </li>
+        )
+      })}
     </ul>
   )
 }

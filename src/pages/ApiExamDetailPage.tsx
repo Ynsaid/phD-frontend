@@ -1,3 +1,4 @@
+import { examDisplay } from '@/lib/exam-display.mjs'
 import { ExamStructuredData } from '@/components/seo/StructuredData'
 import { Link, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -53,7 +54,8 @@ export default function ApiExamDetailPage() {
 
   const exam = query.data;
 
-  useDocumentTitle(exam?.title ?? t("exam.details"));
+  const display = exam ? examDisplay(exam, lang) : null;
+  useDocumentTitle(display?.fullTitle ?? t("exam.details"));
 
   const error = query.error as {
     status?: number;
@@ -70,13 +72,13 @@ export default function ApiExamDetailPage() {
 
   return (
     <ApiQueryGate queries={[query]} fallback={<ExplorerSkeleton />}>
-      {!exam ? (
+      {!exam || !display ? (
         <NotFoundContent title={t("notFound.exam")} />
       ) : (
         <>
           {/* Page header */}
 
-          <ExamStructuredData exam={exam} subjectName={getLocalizedName(exam.subject, lang)} />
+          <ExamStructuredData exam={{ ...exam, title: display.fullTitle, description: display.description }} subjectName={getLocalizedName(exam.subject, lang)} />
           <PageHeader
             breadcrumbs={[
               {
@@ -88,11 +90,12 @@ export default function ApiExamDetailPage() {
                 to: "/exams",
               },
               {
-                label: exam.title,
+                label: display.title,
               },
             ]}
-            title={exam.title}
-            description={exam.description ?? ""}
+            title={display.title}
+            meta={display.badge && <span className="rounded-md bg-muted px-2 py-1 text-sm font-medium">{display.badge}</span>}
+            description={display.description}
           />
 
           <Container className="space-y-10 py-8">

@@ -1,3 +1,4 @@
+import { examDisplay } from '../src/lib/exam-display.mjs'
 const SITE = 'https://phdalgeria.space';
 const BRAND = 'PhD.dz';
 const IMAGE = SITE + '/og-image-v1.jpg';
@@ -71,10 +72,11 @@ export function buildSocialMetadata(route, data) {
     if (typeof data?.id !== 'string' || data.id.toLowerCase() !== route.id.toLowerCase() ||
         (data.status !== undefined && data.status !== 'PUBLISHED') ||
         !Array.isArray(data.files) || !data.files.some(file => file?.kind === 'EXAM')) return null;
-    const title = clean(data.title, 110);
+    const display = examDisplay(data, 'ar');
+    const title = clean(display.fullTitle, 110);
     const details = [name(data.subject), name(data.university), clean(data.academicYear, 20)].filter(Boolean);
     const fallback = ['موضوع مسابقة الدكتوراه', ...details].join(' · ') + ' — تصفح ملف الاختبار.';
-    return result(route, title, clean(data.description, 200) || fallback);
+    return result(route, title, clean(display.description, 200) || fallback);
   }
   if (!Array.isArray(data)) return null;
   const entity = data.find(item => item?.slug === route.slug &&

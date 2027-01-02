@@ -1,3 +1,4 @@
+import { examDisplay } from '@/lib/exam-display.mjs'
 import { useState } from 'react'
 
 import { Link, useNavigate } from 'react-router'
@@ -204,19 +205,23 @@ export default function GlobalSearchContent({
   // ==========================================
 
   const examResults: SearchResult[] =
-    search.results.map((exam) => ({
-      id: exam.id,
+    search.results.map((exam) => {
+      const { title, badge } = examDisplay(exam, lang)
+      const subject = getLocalizedName(exam.subject, lang)
+      return {
+        id: exam.id,
 
-      label: exam.title,
+        label: title,
 
-      description: [
-        getLocalizedName(exam.subject, lang),
-        getLocalizedName(exam.university, lang),
-        exam.academicYear,
-      ].join(' · '),
+        description: [
+          badge, subject !== title ? subject : null,
+          getLocalizedName(exam.university, lang),
+          exam.academicYear,
+        ].filter(Boolean).join(' · '),
 
-      to: `/exams/${encodeURIComponent(exam.id)}`,
-    }))
+        to: `/exams/${encodeURIComponent(exam.id)}`,
+      }
+    })
 
   // ==========================================
   // FIELD RESULTS
